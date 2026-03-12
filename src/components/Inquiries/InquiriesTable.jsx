@@ -1,0 +1,239 @@
+import { useState, useEffect } from 'react';
+import Paper from '@mui/material/Paper';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import Alert from '@mui/material/Alert';
+import InquiriesDataGrid from './InquiriesDataGrid';
+import ActionsMenu from './ActionsMenu';
+import EditDialog from './EditDialog';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+export default function InquiriesTable() {
+    const [rows, setRows] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [anchorEl, setAnchorEl] = useState(null);
+    const [selectedRow, setSelectedRow] = useState(null);
+    const [editDialogOpen, setEditDialogOpen] = useState(false);
+    const [pagination, setPagination] = useState({
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 0
+    });
+
+    useEffect(() => {
+        loadInquiries();
+    }, [pagination.page, pagination.limit]);
+
+    const loadInquiries = async () => {
+        try {
+            setLoading(true);
+            const url = `${API_URL}/api/contacts?page=${pagination.page}&limit=${pagination.limit}`;
+
+            console.log('Fetching from:', url);
+
+            const response = await fetch(url);
+
+            console.log('Response status:', response.status);
+            console.log('Response content-type:', response.headers.get('content-type'));
+
+            const text = await response.text();
+            console.log('Raw response (first 500 chars):', text.substring(0, 500));
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}. Response: ${text.substring(0, 200)}`);
+            }
+
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error(`Expected JSON but got ${contentType}. Response: ${text.substring(0, 200)}`);
+            }
+
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (parseError) {
+                throw new Error(`Failed to parse JSON. Raw response: ${text.substring(0, 200)}`);
+            }
+
+            console.log('Parsed result:', result);
+
+            if (!result.success) {
+                throw new Error('API returned success: false');
+            }
+
+            const transformedData = result.data.map(item => ({
+                id: item._id,
+                name: item.name,
+                email: item.email,
+                subject: item.subject,
+                message: item.message
+            }));
+
+            setRows(transformedData);
+            setPagination(prev => ({
+                ...prev,
+                total: result.total,
+                totalPages: result.totalPages
+            }));
+            setError(null);
+        } catch (err) {
+            console.error('Full error object:', err);
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+    const handleMenuOpen = (event, row) => {
+        setAnchorEl(event.currentTarget);
+        setSelectedRow(row);
+    };
+
+    const handleMenuClose = () => {
+        setAnchorEl(null);
+    };
+
+    const handleEditClick = () => {
+        setEditDialogOpen(true);
+        handleMenuClose();
+    };
+
+    const handleEditClose = () => {
+        setEditDialogOpen(false);
+        setSelectedRow(null);
+    };
+
+    const handleSaveEdit = async (formData) => {
+        try {
+            const response = await fetch(`${API_URL}/api/contacts/${selectedRow.id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const result = await response.json();
+
+            if (!result.success) {
+                throw new Error('Failed to update contact');
+            }
+
+            setRows(prev => prev.map(row =>
+                row.id === selectedRow.id
+                    ? {
+                        id: result.data._id,
+                        name: result.data.name,
+                        email: result.data.email,
+                        subject: result.data.subject,
+                        message: result.data.message
+                    }
+                    : row
+            ));
+            handleEditClose();
+        } catch (err) {
+            console.error('Update error:', err);
+            setError(err.message);
+        }
+    };
+
+    const handleDeleteClick = async () => {
+        if (!window.confirm('Are you sure you want to delete this inquiry?')) {
+            handleMenuClose();
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/api/contacts/${selectedRow.id}`, {
+                method: 'DELETE'
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const result = await response.json();
+
+            if (!result.success) {
+                throw new Error('Failed to delete contact');
+            }
+
+            setRows(prev => prev.filter(row => row.id !== selectedRow.id));
+            handleMenuClose();
+
+            if (rows.length === 1 && pagination.page > 1) {
+                setPagination(prev => ({ ...prev, page: prev.page - 1 }));
+            } else {
+                loadInquiries();
+            }
+        } catch (err) {
+            console.error('Delete error:', err);
+            setError(err.message);
+        }
+    };
+
+    const handlePageChange = (newPage) => {
+        setPagination(prev => ({ ...prev, page: newPage + 1 }));
+    };
+
+    const handlePageSizeChange = (newPageSize) => {
+        setPagination(prev => ({ ...prev, limit: newPageSize, page: 1 }));
+    };
+
+    if (loading && rows.length === 0) {
+        return (
+            <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
+                <CircularProgress />
+            </Box>
+        );
+    }
+
+    return (
+        <Box
+            display="flex"
+            flexDirection="column"
+            justifyContent="center"
+            alignItems="center"
+            minHeight="100vh"
+            width="100%"
+            p={2}
+        >
+            {error && (
+                <Alert severity="error" sx={{ mb: 2, width: '100%', maxWidth: 1200 }}>
+                    {error}
+                </Alert>
+            )}
+
+            <Paper sx={{ height: 600, width: '100%', maxWidth: 1200 }}>
+                <InquiriesDataGrid
+                    rows={rows}
+                    onMenuClick={handleMenuOpen}
+                    loading={loading}
+                    pagination={pagination}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
+                />
+            </Paper>
+
+            <ActionsMenu
+                anchorEl={anchorEl}
+                open={Boolean(anchorEl)}
+                onClose={handleMenuClose}
+                onEdit={handleEditClick}
+                onDelete={handleDeleteClick}
+            />
+
+            <EditDialog
+                open={editDialogOpen}
+                inquiry={selectedRow}
+                onClose={handleEditClose}
+                onSave={handleSaveEdit}
+            />
+        </Box>
+    );
+}

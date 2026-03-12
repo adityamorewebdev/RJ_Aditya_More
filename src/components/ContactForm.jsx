@@ -24,6 +24,8 @@ const contactSchema = z.object({
     message: z.string().min(10, "Please write at least 10 characters"),
 });
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 export default function CompactContactForm() {
     const navigate = useNavigate();
     const [errors, setErrors] = React.useState({});
@@ -57,7 +59,7 @@ export default function CompactContactForm() {
         }
 
         try {
-            const response = await fetch("http://localhost:5000/api/contacts", {
+            const response = await fetch(`${API_URL}/api/contacts`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(result.data),
