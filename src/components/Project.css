@@ -1,4 +1,3 @@
-/* The main box container */
 .project-card {
   border: 1px solid #e0e0e0;
   padding: 16px;
@@ -14,11 +13,12 @@
   border-color: #007bff;
 }
 
-/* The top row containing title and button */
 .project-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .project-title {
@@ -38,9 +38,19 @@
   font-weight: 500;
 }
 
-/* The date section */
 .project-date {
   margin-top: 8px;
   color: #777;
   font-size: 0.85rem;
+}
+
+@media (max-width: 480px) {
+
+  .project-title {
+    font-size: 1rem;
+  }
+
+  .view-button {
+    width: 100%;
+  }
 }
