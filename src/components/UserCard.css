@@ -1,0 +1,65 @@
+.user-card {
+  background: white;
+  border-radius: 14px;
+
+  border: 1px solid #ececec;
+
+  padding: 22px;
+  text-align: center;
+
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.user-card:hover {
+  transform: translateY(-5px);
+
+  box-shadow: 0 14px 30px rgba(0,0,0,0.08);
+}
+.user-image {
+  width: 80px;
+  height: 80px;
+
+  border-radius: 50%;
+  object-fit: cover;
+
+  margin-bottom: 10px;
+}
+
+.username {
+  margin: 5px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.role {
+  margin: 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.location {
+  font-size: 12px;
+  color: #888;
+}
+
+.follow-btn {
+  margin-top: 12px;
+
+  background: #0095f6;
+  color: white;
+
+  border: none;
+  border-radius: 8px;
+
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.follow-btn:hover {
+  background: #1877f2;
+}
