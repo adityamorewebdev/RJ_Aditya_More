@@ -5,6 +5,9 @@ const PROJECTS = [
     {
         id:2, name: "Contact Form", date:"19/06/2025"
     },
+    {
+        id:3, name: "Inquiry Form", date:"24/34/44"
+    }
 ]
 import Project from "./Project"
 
