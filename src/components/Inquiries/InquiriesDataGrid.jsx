@@ -42,7 +42,34 @@ export default function InquiriesDataGrid({
             paginationModel={paginationModel}
             onPaginationModelChange={onPaginationModelChange}
             pageSizeOptions={[5, 10, 25, 50]}
-            sx={{ border: 0 }}
+            sx={{
+                border: 0,
+                color: 'text.primary',
+                backgroundColor: 'transparent',
+                '& .MuiDataGrid-columnHeaders': {
+                    backgroundColor: 'rgba(18, 24, 34, 0.9)',
+                    borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
+                },
+                '& .MuiDataGrid-row': {
+                    borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
+                },
+                '& .MuiDataGrid-cell': {
+                    borderBottomColor: 'rgba(255, 255, 255, 0.06)'
+                },
+                '& .MuiDataGrid-footerContainer': {
+                    borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                    backgroundColor: 'rgba(14, 18, 26, 0.9)'
+                },
+                '& .MuiDataGrid-virtualScroller': {
+                    backgroundColor: 'rgba(11, 13, 18, 0.65)'
+                },
+                '& .MuiDataGrid-row:hover': {
+                    backgroundColor: 'rgba(45, 129, 240, 0.12)'
+                },
+                '& .MuiButtonBase-root': {
+                    color: 'inherit'
+                }
+            }}
             disableRowSelectionOnClick
         />
     );

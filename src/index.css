@@ -10,3 +10,17 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
   Roboto, Helvetica, Arial, sans-serif;
 }
+
+body.inquiries-dark {
+  background: #0b0d12;
+}
+
+body.inquiries-dark #root {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  text-align: left;
+  background: #0b0d12;
+}
