@@ -106,22 +106,41 @@ export default function InquiriesTable() {
 
     const handleSaveEdit = async (formData) => {
         try {
+            const payload = {
+                ...formData,
+                email: formData.email?.trim()
+            };
             const response = await fetch(`${API_URL}/api/contacts/${selectedRow.id}`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(formData)
+                body: JSON.stringify(payload)
             });
 
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+            const rawText = await response.text();
+            let result;
+            try {
+                result = rawText ? JSON.parse(rawText) : null;
+            } catch {
+                result = null;
             }
 
-            const result = await response.json();
+            if (!response.ok) {
+                const serverMessage =
+                    result?.message ||
+                    result?.error ||
+                    (typeof result === 'string' ? result : null) ||
+                    rawText;
+                throw new Error(
+                    serverMessage
+                        ? `Update failed (${response.status}): ${serverMessage}`
+                        : `Update failed (${response.status}).`
+                );
+            }
 
             if (!result.success) {
-                throw new Error('Failed to update contact');
+                throw new Error(result.message || 'Failed to update contact');
             }
 
             setRows(prev => prev.map(row =>

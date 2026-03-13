@@ -1,7 +1,7 @@
 import TextField from '@mui/material/TextField';
 import Box from '@mui/material/Box';
 
-export default function EditForm({ formData, onChange }) {
+export default function EditForm({ formData, onChange, errors = {} }) {
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <TextField
@@ -15,6 +15,8 @@ export default function EditForm({ formData, onChange }) {
                 type="email"
                 value={formData.email}
                 onChange={(e) => onChange('email', e.target.value)}
+                error={Boolean(errors.email)}
+                helperText={errors.email}
                 fullWidth
             />
             <TextField
