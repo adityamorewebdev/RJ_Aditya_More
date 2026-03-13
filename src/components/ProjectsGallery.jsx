@@ -3,11 +3,9 @@ const PROJECTS = [
         id: 1, name: "UserCard", date: "18/06/2025",
     },
     {
-        id:2, name: "Contact Form", date:"19/06/2025"
+        id:2, name: "Inquiries", date:"19/06/2025"
     },
-    {
-        id:3, name: "Inquiry Form", date:"24/34/44"
-    }
+
 ]
 import Project from "./Project"
 

@@ -1,12 +1,11 @@
 import { useParams } from "react-router-dom";
 import UserCards from "./UserCards";
 import ContactForm from "./ContactForm";
-import InquiriesTable from "./Inquiries/InquiriesTable";
+import InquiriesPage from "./InquiriesPage";
 
 const PROJECT_COMPONENTS = {
   "1": UserCards,
-  "2": ContactForm,
-  "3": InquiriesTable
+  "2": InquiriesPage
 };
 
 export default function ProjectPage() {
