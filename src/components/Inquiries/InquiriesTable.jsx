@@ -177,12 +177,17 @@ export default function InquiriesTable() {
         }
     };
 
-    const handlePageChange = (newPage) => {
-        setPagination(prev => ({ ...prev, page: newPage + 1 }));
-    };
+    const handlePaginationModelChange = (model) => {
+        setPagination(prev => {
+            const nextPage = model.page + 1;
+            const nextLimit = model.pageSize;
 
-    const handlePageSizeChange = (newPageSize) => {
-        setPagination(prev => ({ ...prev, limit: newPageSize, page: 1 }));
+            if (prev.page === nextPage && prev.limit === nextLimit) {
+                return prev;
+            }
+
+            return { ...prev, page: nextPage, limit: nextLimit };
+        });
     };
 
     if (loading && rows.length === 0) {
@@ -214,9 +219,12 @@ export default function InquiriesTable() {
                     rows={rows}
                     onMenuClick={handleMenuOpen}
                     loading={loading}
-                    pagination={pagination}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
+                    paginationModel={{
+                        page: pagination.page - 1,
+                        pageSize: pagination.limit
+                    }}
+                    onPaginationModelChange={handlePaginationModelChange}
+                    rowCount={pagination.total}
                 />
             </Paper>
 

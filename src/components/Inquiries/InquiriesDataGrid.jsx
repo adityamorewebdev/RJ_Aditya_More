@@ -6,9 +6,9 @@ export default function InquiriesDataGrid({
     rows,
     onMenuClick,
     loading,
-    pagination,
-    onPageChange,
-    onPageSizeChange
+    paginationModel,
+    onPaginationModelChange,
+    rowCount
 }) {
     const columns = [
         { field: 'name', headerName: 'Name', width: 180, flex: 1 },
@@ -38,11 +38,9 @@ export default function InquiriesDataGrid({
             loading={loading}
             pagination
             paginationMode="server"
-            rowCount={pagination.total}
-            page={pagination.page - 1}
-            pageSize={pagination.limit}
-            onPageChange={onPageChange}
-            onPageSizeChange={onPageSizeChange}
+            rowCount={rowCount}
+            paginationModel={paginationModel}
+            onPaginationModelChange={onPaginationModelChange}
             pageSizeOptions={[5, 10, 25, 50]}
             sx={{ border: 0 }}
             disableRowSelectionOnClick
