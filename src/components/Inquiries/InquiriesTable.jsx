@@ -1,8 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
+import CssBaseline from '@mui/material/CssBaseline';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
 import InquiriesDataGrid from './InquiriesDataGrid';
 import ActionsMenu from './ActionsMenu';
 import EditDialog from './EditDialog';
@@ -15,6 +23,7 @@ export default function InquiriesTable() {
     const [anchorEl, setAnchorEl] = useState(null);
     const [selectedRow, setSelectedRow] = useState(null);
     const [editDialogOpen, setEditDialogOpen] = useState(false);
+    const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
     const [pagination, setPagination] = useState({
         page: 1,
         limit: 10,
@@ -161,9 +170,18 @@ export default function InquiriesTable() {
         }
     };
 
-    const handleDeleteClick = async () => {
-        if (!window.confirm('Are you sure you want to delete this inquiry?')) {
-            handleMenuClose();
+    const handleDeleteClick = () => {
+        setConfirmDeleteOpen(true);
+        handleMenuClose();
+    };
+
+    const handleConfirmDeleteClose = () => {
+        setConfirmDeleteOpen(false);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!selectedRow) {
+            setConfirmDeleteOpen(false);
             return;
         }
 
@@ -183,7 +201,7 @@ export default function InquiriesTable() {
             }
 
             setRows(prev => prev.filter(row => row.id !== selectedRow.id));
-            handleMenuClose();
+            setConfirmDeleteOpen(false);
 
             if (rows.length === 1 && pagination.page > 1) {
                 setPagination(prev => ({ ...prev, page: prev.page - 1 }));
@@ -209,51 +227,88 @@ export default function InquiriesTable() {
         });
     };
 
+    const darkTheme = useMemo(
+        () =>
+            createTheme({
+                palette: {
+                    mode: 'dark',
+                    background: {
+                        default: '#0b0d12',
+                        paper: '#111621'
+                    },
+                    primary: {
+                        main: '#2a7ff0'
+                    },
+                    secondary: {
+                        main: '#2bd6d6'
+                    }
+                },
+                shape: {
+                    borderRadius: 12
+                }
+            }),
+        []
+    );
+
     if (loading && rows.length === 0) {
         return (
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
-                <CircularProgress />
-            </Box>
+            <ThemeProvider theme={darkTheme}>
+                <CssBaseline />
+                <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
+                    <CircularProgress />
+                </Box>
+            </ThemeProvider>
         );
     }
 
     return (
-        <Box
-            display="flex"
-            flexDirection="column"
-            justifyContent="center"
-            alignItems="center"
-            minHeight="100vh"
-            width="100%"
-            p={2}
-        >
-            {error && (
-                <Alert severity="error" sx={{ mb: 2, width: '100%', maxWidth: 1200 }}>
-                    {error}
-                </Alert>
-            )}
+        <ThemeProvider theme={darkTheme}>
+            <CssBaseline />
+            <Box
+                display="flex"
+                flexDirection="column"
+                justifyContent="center"
+                alignItems="center"
+                minHeight="100vh"
+                width="100%"
+                p={2}
+            >
+                {error && (
+                    <Alert severity="error" sx={{ mb: 2, width: '100%', maxWidth: 1200 }}>
+                        {error}
+                    </Alert>
+                )}
 
-            <Paper sx={{ height: 600, width: '100%', maxWidth: 1200 }}>
-                <InquiriesDataGrid
-                    rows={rows}
-                    onMenuClick={handleMenuOpen}
-                    loading={loading}
-                    paginationModel={{
-                        page: pagination.page - 1,
-                        pageSize: pagination.limit
+                <Paper
+                    sx={{
+                        height: 600,
+                        width: '100%',
+                        maxWidth: 1200,
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        backgroundImage: 'linear-gradient(180deg, rgba(17,22,33,0.95) 0%, rgba(13,18,27,0.98) 100%)',
+                        boxShadow: '0 18px 40px rgba(0,0,0,0.45)'
                     }}
-                    onPaginationModelChange={handlePaginationModelChange}
-                    rowCount={pagination.total}
-                />
-            </Paper>
+                >
+                    <InquiriesDataGrid
+                        rows={rows}
+                        onMenuClick={handleMenuOpen}
+                        loading={loading}
+                        paginationModel={{
+                            page: pagination.page - 1,
+                            pageSize: pagination.limit
+                        }}
+                        onPaginationModelChange={handlePaginationModelChange}
+                        rowCount={pagination.total}
+                    />
+                </Paper>
 
-            <ActionsMenu
-                anchorEl={anchorEl}
-                open={Boolean(anchorEl)}
-                onClose={handleMenuClose}
-                onEdit={handleEditClick}
-                onDelete={handleDeleteClick}
-            />
+                <ActionsMenu
+                    anchorEl={anchorEl}
+                    open={Boolean(anchorEl)}
+                    onClose={handleMenuClose}
+                    onEdit={handleEditClick}
+                    onDelete={handleDeleteClick}
+                />
 
             <EditDialog
                 open={editDialogOpen}
@@ -261,6 +316,33 @@ export default function InquiriesTable() {
                 onClose={handleEditClose}
                 onSave={handleSaveEdit}
             />
+
+            <Dialog
+                open={confirmDeleteOpen}
+                onClose={handleConfirmDeleteClose}
+                maxWidth="xs"
+                fullWidth
+            >
+                <DialogTitle>Delete inquiry?</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        This will permanently delete the selected inquiry. This action cannot be undone.
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <Button onClick={handleConfirmDeleteClose} color="inherit">
+                        Cancel
+                    </Button>
+                    <Button
+                        onClick={handleConfirmDelete}
+                        color="error"
+                        variant="contained"
+                    >
+                        Delete
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Box>
+        </ThemeProvider>
     );
 }
