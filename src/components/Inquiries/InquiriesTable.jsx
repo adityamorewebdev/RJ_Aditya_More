@@ -1,10 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
-import CssBaseline from '@mui/material/CssBaseline';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -227,88 +225,60 @@ export default function InquiriesTable() {
         });
     };
 
-    const darkTheme = useMemo(
-        () =>
-            createTheme({
-                palette: {
-                    mode: 'dark',
-                    background: {
-                        default: '#0b0d12',
-                        paper: '#111621'
-                    },
-                    primary: {
-                        main: '#2a7ff0'
-                    },
-                    secondary: {
-                        main: '#2bd6d6'
-                    }
-                },
-                shape: {
-                    borderRadius: 12
-                }
-            }),
-        []
-    );
-
     if (loading && rows.length === 0) {
         return (
-            <ThemeProvider theme={darkTheme}>
-                <CssBaseline />
-                <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
-                    <CircularProgress />
-                </Box>
-            </ThemeProvider>
+            <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
+                <CircularProgress />
+            </Box>
         );
     }
 
     return (
-        <ThemeProvider theme={darkTheme}>
-            <CssBaseline />
-            <Box
-                display="flex"
-                flexDirection="column"
-                justifyContent="center"
-                alignItems="center"
-                minHeight="100vh"
-                width="100%"
-                p={2}
+        <Box
+            display="flex"
+            flexDirection="column"
+            justifyContent="center"
+            alignItems="center"
+            minHeight="100vh"
+            width="100%"
+            p={2}
+        >
+            {error && (
+                <Alert severity="error" sx={{ mb: 2, width: '100%', maxWidth: 1200 }}>
+                    {error}
+                </Alert>
+            )}
+
+            <Paper
+                sx={{
+                    height: 600,
+                    width: '100%',
+                    maxWidth: 1200,
+                    border: '1px solid var(--panel-outline)',
+                    backgroundImage: 'linear-gradient(180deg, var(--color-base-100) 0%, var(--color-base-200) 100%)',
+                    boxShadow: '0 18px 40px var(--shadow-color)'
+                }}
             >
-                {error && (
-                    <Alert severity="error" sx={{ mb: 2, width: '100%', maxWidth: 1200 }}>
-                        {error}
-                    </Alert>
-                )}
-
-                <Paper
-                    sx={{
-                        height: 600,
-                        width: '100%',
-                        maxWidth: 1200,
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        backgroundImage: 'linear-gradient(180deg, rgba(17,22,33,0.95) 0%, rgba(13,18,27,0.98) 100%)',
-                        boxShadow: '0 18px 40px rgba(0,0,0,0.45)'
+                <InquiriesDataGrid
+                    rows={rows}
+                    onMenuClick={handleMenuOpen}
+                    loading={loading}
+                    paginationModel={{
+                        page: pagination.page - 1,
+                        pageSize: pagination.limit
                     }}
-                >
-                    <InquiriesDataGrid
-                        rows={rows}
-                        onMenuClick={handleMenuOpen}
-                        loading={loading}
-                        paginationModel={{
-                            page: pagination.page - 1,
-                            pageSize: pagination.limit
-                        }}
-                        onPaginationModelChange={handlePaginationModelChange}
-                        rowCount={pagination.total}
-                    />
-                </Paper>
-
-                <ActionsMenu
-                    anchorEl={anchorEl}
-                    open={Boolean(anchorEl)}
-                    onClose={handleMenuClose}
-                    onEdit={handleEditClick}
-                    onDelete={handleDeleteClick}
+                    onPaginationModelChange={handlePaginationModelChange}
+                    rowCount={pagination.total}
                 />
+            </Paper>
+
+            <ActionsMenu
+                anchorEl={anchorEl}
+                open={Boolean(anchorEl)}
+                onClose={handleMenuClose}
+                onEdit={handleEditClick}
+                onDelete={handleDeleteClick}
+            />
 
             <EditDialog
                 open={editDialogOpen}
@@ -343,6 +313,5 @@ export default function InquiriesTable() {
                 </DialogActions>
             </Dialog>
         </Box>
-        </ThemeProvider>
     );
 }

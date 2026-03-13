@@ -94,7 +94,6 @@ export default function CompactContactForm() {
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                bgcolor: "grey.50",
                 p: 2
             }}
         >

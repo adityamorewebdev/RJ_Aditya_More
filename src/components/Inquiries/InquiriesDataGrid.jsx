@@ -19,7 +19,7 @@ export default function InquiriesDataGrid({
             field: 'actions',
             headerName: 'Actions',
             width: 80,
-            sortable: false,
+            sortable: true,
             renderCell: (params) => (
                 <IconButton
                     onClick={(e) => onMenuClick(e, params.row)}
@@ -47,24 +47,24 @@ export default function InquiriesDataGrid({
                 color: 'text.primary',
                 backgroundColor: 'transparent',
                 '& .MuiDataGrid-columnHeaders': {
-                    backgroundColor: 'rgba(18, 24, 34, 0.9)',
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
+                    backgroundColor: 'var(--color-base-200)',
+                    borderBottom: '1px solid var(--color-border)'
                 },
                 '& .MuiDataGrid-row': {
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
+                    borderBottom: '1px solid var(--color-border)'
                 },
                 '& .MuiDataGrid-cell': {
-                    borderBottomColor: 'rgba(255, 255, 255, 0.06)'
+                    borderBottomColor: 'var(--color-border)'
                 },
                 '& .MuiDataGrid-footerContainer': {
-                    borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-                    backgroundColor: 'rgba(14, 18, 26, 0.9)'
+                    borderTop: '1px solid var(--color-border)',
+                    backgroundColor: 'var(--color-base-200)'
                 },
                 '& .MuiDataGrid-virtualScroller': {
-                    backgroundColor: 'rgba(11, 13, 18, 0.65)'
+                    backgroundColor: 'var(--color-base-100)'
                 },
                 '& .MuiDataGrid-row:hover': {
-                    backgroundColor: 'rgba(45, 129, 240, 0.12)'
+                    backgroundColor: 'var(--primary-tint)'
                 },
                 '& .MuiButtonBase-root': {
                     color: 'inherit'

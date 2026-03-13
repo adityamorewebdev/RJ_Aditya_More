@@ -17,11 +17,12 @@
 }
 
 .project-card, .user-card {
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 16px;
-  background: #fff;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  background: var(--surface-elevated);
+  color: var(--color-base-content);
+  box-shadow: 0 2px 8px var(--shadow-color);
 }
 
 .project-header {
