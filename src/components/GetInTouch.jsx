@@ -44,11 +44,11 @@ export default function GetInTouch() {
             </Typography>
 
             <Typography variant="h5" component="h2" fontWeight="500" sx={{ mb: 1.5, opacity: 0.9 }}>
-                Let us know what you need
+                Contact Information
             </Typography>
 
             <Typography variant="body1" sx={{ mb: 5, opacity: 0.85, maxWidth: "420px" }}>
-                Share your idea, ask a question, or request a demo. We'll respond within 24 hours on business days.
+                Fill out the form to contact us. We'll get back to you as soon as possible.
             </Typography>
 
             <Stack spacing={3}>

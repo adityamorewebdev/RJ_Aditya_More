@@ -85,7 +85,7 @@ export default function ContactForm() {
         <Grid
             item xs={12} md={7}
             sx={{
-                p: { xs: 3, md: 5 },
+                p: { xs: 3, md: 10 },
                 bgcolor: "background.paper",
                 display: "flex",
                 justifyContent: "center",
@@ -118,12 +118,12 @@ export default function ContactForm() {
                 sx={{ width: "100%", maxWidth: "340px" }}
                 onSubmit={handleSubmit}
             >
-                <Typography variant="h6" fontWeight="700" sx={{ mb: 3 }}>
+                {/* <Typography variant="h6" fontWeight="700" sx={{ mb: 3 }}>
                     Send a Message
                 </Typography>
                 <Typography variant="body2" sx={{ mb: 2, color: "text.secondary" }}>
                     Tell us about your project and we'll reply with next steps.
-                </Typography>
+                </Typography> */}
 
                 <Stack spacing={2}>
                     <TextField
