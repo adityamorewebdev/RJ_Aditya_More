@@ -4,7 +4,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { CssBaseline, ThemeProvider } from '@mui/material'
 import ProjectPage from "./components/ProjectPage.jsx"
-import ContactForm from "./components/ContactForm.jsx"
+import ContactPage from "./components/ContactPage.jsx"
 import theme from './theme.js'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -14,7 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/project/:id" element={<ProjectPage />} />
-        <Route path="/contact-us" element={<ContactForm />} />
+        <Route path="/contact-us" element={<ContactPage />} />
       </Routes>
     </BrowserRouter>
   </ThemeProvider>
