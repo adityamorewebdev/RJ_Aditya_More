@@ -20,7 +20,7 @@ export default function GetInTouch() {
             sx={{
                 bgcolor: "primary.main",
                 color: "primary.contrastText",
-                p: { xs: 4, md: 6 },
+                p: { xs: 3, sm: 4, md: 6 },
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "center",
@@ -39,15 +39,29 @@ export default function GetInTouch() {
                     backgroundSize: "60px 60px"
                 }}
             />
-            <Typography variant="h4" component="h1" fontWeight="800" gutterBottom>
+            <Typography
+                variant="h4"
+                component="h1"
+                fontWeight="800"
+                gutterBottom
+                sx={{ fontSize: { xs: "1.6rem", sm: "1.9rem", md: "2.125rem" } }}
+            >
                 Contact Us
             </Typography>
 
-            <Typography variant="h5" component="h2" fontWeight="500" sx={{ mb: 1.5, opacity: 0.9 }}>
+            <Typography
+                variant="h5"
+                component="h2"
+                fontWeight="500"
+                sx={{ mb: 1.5, opacity: 0.9, fontSize: { xs: "1.1rem", sm: "1.25rem", md: "1.5rem" } }}
+            >
                 Contact Information
             </Typography>
 
-            <Typography variant="body1" sx={{ mb: 5, opacity: 0.85, maxWidth: "420px" }}>
+            <Typography
+                variant="body1"
+                sx={{ mb: { xs: 3, md: 5 }, opacity: 0.85, maxWidth: "420px" }}
+            >
                 Fill out the form to contact us. We'll get back to you as soon as possible.
             </Typography>
 

@@ -85,7 +85,7 @@ export default function ContactForm() {
         <Grid
             item xs={12} md={7}
             sx={{
-                p: { xs: 3, md: 10 },
+                p: { xs: 3, sm: 4, md: 10 },
                 bgcolor: "background.paper",
                 display: "flex",
                 justifyContent: "center",
@@ -115,7 +115,11 @@ export default function ContactForm() {
             </Box>
             <Box
                 component="form"
-                sx={{ width: "100%", maxWidth: "340px" }}
+                sx={{
+                    width: "100%",
+                    maxWidth: { xs: "100%", sm: "420px", md: "420px" },
+                    mx: "auto"
+                }}
                 onSubmit={handleSubmit}
             >
                 {/* <Typography variant="h6" fontWeight="700" sx={{ mb: 3 }}>

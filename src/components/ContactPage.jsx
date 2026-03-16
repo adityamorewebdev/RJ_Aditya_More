@@ -27,7 +27,7 @@ export default function ContactPage() {
                 p: 2
             }}
         >
-            <Container maxWidth="md">
+            <Container maxWidth="lg" sx={{ width: "100%" }}>
                 <Button
                     startIcon={<ArrowBackIcon />}
                     onClick={() => navigate("/")}
@@ -41,7 +41,8 @@ export default function ContactPage() {
                     sx={{
                         borderRadius: 3,
                         overflow: "hidden",
-                        maxWidth: "980px",
+                        width: "100%",
+                        maxWidth: { xs: "100%", lg: "1040px" },
                         margin: "auto",
                         position: "relative",
                         background: "linear-gradient(135deg, #f7f4ff 0%, #f9fbff 45%, #f7fff9 100%)"
@@ -113,6 +114,7 @@ export default function ContactPage() {
                     <Grid
                         container
                         alignItems="stretch"
+                        direction={{ xs: "column", md: "row" }}
                         sx={{ flexWrap: { xs: "wrap", md: "nowrap" } }}
                     >
                         <GetInTouch />
