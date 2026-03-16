@@ -86,9 +86,30 @@ export default function ContactForm() {
                 bgcolor: "background.paper",
                 display: "flex",
                 justifyContent: "center",
-                alignItems: "center"
+                alignItems: "center",
+                position: "relative",
+                overflow: "hidden"
             }}
         >
+            <Box
+                aria-hidden
+                component="svg"
+                viewBox="0 0 300 160"
+                sx={{
+                    position: "absolute",
+                    top: -20,
+                    right: -10,
+                    width: { xs: 150, md: 220 },
+                    opacity: 0.18
+                }}
+            >
+                <path
+                    d="M20 80c20-40 80-70 140-60s110 50 110 80-40 60-110 60-130-30-140-60z"
+                    fill="#6f7ef7"
+                />
+                <circle cx="210" cy="60" r="22" fill="#ffffff" opacity="0.6" />
+                <circle cx="245" cy="95" r="10" fill="#ffffff" opacity="0.45" />
+            </Box>
             <Box
                 component="form"
                 sx={{ width: "100%", maxWidth: "340px" }}
@@ -96,6 +117,9 @@ export default function ContactForm() {
             >
                 <Typography variant="h6" fontWeight="700" sx={{ mb: 3 }}>
                     Send a Message
+                </Typography>
+                <Typography variant="body2" sx={{ mb: 2, color: "text.secondary" }}>
+                    Tell us about your project and we'll reply with next steps.
                 </Typography>
 
                 <Stack spacing={2}>
