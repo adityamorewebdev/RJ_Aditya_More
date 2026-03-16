@@ -10,7 +10,10 @@ import {
 
 import { z } from "zod";
 const contactSchema = z.object({
-    name: z.string().min(2, "Name is too short"),
+    name: z
+        .string()
+        .min(2, "Name is too short")
+        .regex(/^[A-Za-z\s'-]+$/, "Name can't include special characters"),
     email: z.string().email("Invalid email address"),
     subject: z.string(),
     message: z.string().min(10, "Please write at least 10 characters"),
