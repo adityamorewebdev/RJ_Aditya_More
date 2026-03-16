@@ -27,7 +27,7 @@ export default function ContactPage() {
                 p: 2
             }}
         >
-            <Container maxWidth="lg" sx={{ width: "100%" }}>
+            <Container maxWidth="md" sx={{ width: "100%" }}>
                 <Button
                     startIcon={<ArrowBackIcon />}
                     onClick={() => navigate("/")}
