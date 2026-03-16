@@ -1,6 +1,5 @@
-﻿import React from "react";
+import React from "react";
 import {
-    Grid,
     Typography,
     Stack,
     Box,
@@ -8,108 +7,128 @@ import {
 import {
     EmailRounded,
     LocalPhoneRounded,
-    PlaceRounded
+    PlaceRounded,
 } from "@mui/icons-material";
+
+const contactItems = [
+    {
+        icon: <EmailRounded />,
+        label: "Email Us",
+        value: "info@example.com",
+        color: "#13ecf3",
+    },
+    {
+        icon: <LocalPhoneRounded />,
+        label: "Call Us",
+        value: "(123) 456-7890",
+        color: "#966fb3",
+    },
+    {
+        icon: <PlaceRounded />,
+        label: "Visit Us",
+        value: "123 Main St, Anytown, USA",
+        color: "#2563eb",
+    },
+];
 
 export default function GetInTouch() {
     return (
-        <Grid
-            item
-            xs={12}
-            md={5}
+        <Box
             sx={{
-                bgcolor: "primary.main",
-                color: "primary.contrastText",
-                p: { xs: 3, sm: 4, md: 6 },
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                position: "relative",
-                overflow: "hidden"
+                bgcolor: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.06)",
+                borderRadius: "20px",
+                backdropFilter: "blur(16px)",
+                p: { xs: 3, sm: 4 },
+                height: "100%",
+                transition: "all 0.3s ease",
+                "&:hover": {
+                    border: "1px solid rgba(255,255,255,0.1)",
+                },
             }}
         >
-            <Box
-                aria-hidden
-                sx={{
-                    position: "absolute",
-                    inset: 0,
-                    opacity: 0.15,
-                    backgroundImage:
-                        "radial-gradient(circle at 20% 20%, #ffffff 0 2px, transparent 3px), radial-gradient(circle at 80% 30%, #ffffff 0 2px, transparent 3px), radial-gradient(circle at 50% 80%, #ffffff 0 2px, transparent 3px)",
-                    backgroundSize: "60px 60px"
-                }}
-            />
-            <Typography
-                variant="h4"
-                component="h1"
-                fontWeight="800"
-                gutterBottom
-                sx={{ fontSize: { xs: "1.6rem", sm: "1.9rem", md: "2.125rem" } }}
-            >
-                Contact Us
-            </Typography>
-
             <Typography
                 variant="h5"
                 component="h2"
-                fontWeight="500"
-                sx={{ mb: 1.5, opacity: 0.9, fontSize: { xs: "1.1rem", sm: "1.25rem", md: "1.5rem" } }}
+                fontWeight={700}
+                sx={{
+                    mb: 0.5,
+                    letterSpacing: "-0.01em",
+                    fontSize: { xs: "1.25rem", sm: "1.4rem" },
+                }}
             >
                 Contact Information
             </Typography>
-
             <Typography
-                variant="body1"
-                sx={{ mb: { xs: 3, md: 5 }, opacity: 0.85, maxWidth: "420px" }}
+                variant="body2"
+                sx={{ color: "text.secondary", mb: 3, lineHeight: 1.6 }}
             >
-                Fill out the form to contact us. We'll get back to you as soon as possible.
+                Reach out through any of the channels below.
             </Typography>
 
-            <Stack spacing={3}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                    <EmailRounded sx={{ opacity: 0.9 }} />
-                    <Typography variant="body1" fontWeight="500">
-                        info@example.com
-                    </Typography>
-                </Box>
-
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                    <LocalPhoneRounded sx={{ opacity: 0.9 }} />
-                    <Typography variant="body1" fontWeight="500">
-                        (123) 456-7890
-                    </Typography>
-                </Box>
-
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                    <PlaceRounded sx={{ opacity: 0.9 }} />
-                    <Typography variant="body1" fontWeight="500">
-                        123 Main St Anytown, USA
-                    </Typography>
-                </Box>
+            {/* Contact cards */}
+            <Stack spacing={2}>
+                {contactItems.map((item, idx) => (
+                    <Box
+                        key={idx}
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 2,
+                            p: 2,
+                            borderRadius: "14px",
+                            bgcolor: "rgba(255,255,255,0.03)",
+                            border: "1px solid rgba(255,255,255,0.04)",
+                            transition: "all 0.3s ease",
+                            cursor: "default",
+                            "&:hover": {
+                                bgcolor: "rgba(255,255,255,0.06)",
+                                border: `1px solid ${item.color}25`,
+                                transform: "translateX(6px)",
+                            },
+                        }}
+                    >
+                        <Box
+                            sx={{
+                                width: 44,
+                                height: 44,
+                                borderRadius: "12px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                background: `linear-gradient(135deg, ${item.color}20, ${item.color}08)`,
+                                border: `1px solid ${item.color}15`,
+                                color: item.color,
+                                flexShrink: 0,
+                            }}
+                        >
+                            {item.icon}
+                        </Box>
+                        <Box>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    fontSize: "0.7rem",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.08em",
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {item.label}
+                            </Typography>
+                            <Typography
+                                variant="body2"
+                                fontWeight={500}
+                                sx={{ mt: 0.2 }}
+                            >
+                                {item.value}
+                            </Typography>
+                        </Box>
+                    </Box>
+                ))}
             </Stack>
 
-            <Box
-                aria-hidden
-                component="svg"
-                viewBox="0 0 360 180"
-                sx={{
-                    position: "absolute",
-                    bottom: -10,
-                    right: -40,
-                    width: { xs: 220, md: 300 },
-                    opacity: 0.3
-                }}
-            >
-                <path
-                    d="M40 120c40-50 110-70 180-50s100 70 95 95-60 15-130 10-120 5-140-20 5-20-5-35z"
-                    fill="#ffffff"
-                />
-                <path
-                    d="M120 40l30 30-20 5-10-35zM190 25l18 24-18 6-8-30z"
-                    fill="#ffffff"
-                    opacity="0.7"
-                />
-            </Box>
-        </Grid>
+        </Box>
     );
 }
