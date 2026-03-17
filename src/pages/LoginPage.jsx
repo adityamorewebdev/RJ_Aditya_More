@@ -100,7 +100,7 @@ const LoginPage = () => {
 
           <p className="mt-6 text-center text-sm text-slate-300">
             Need an account?{" "}
-            <Link to="/register" className="font-semibold text-sky-300 hover:text-sky-200">
+            <Link to="../register" className="font-semibold text-sky-300 hover:text-sky-200">
               Register
             </Link>
           </p>

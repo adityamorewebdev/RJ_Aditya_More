@@ -15,7 +15,7 @@ export default function ProjectPage() {
   if (id === "3") {
     return (
       <Routes>
-        <Route index element={<RegisterPage />} />
+        <Route index element={<Navigate to="register" replace />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="*" element={<Navigate to="register" replace />} />
