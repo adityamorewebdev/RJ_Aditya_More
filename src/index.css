@@ -65,3 +65,12 @@ body.inquiries-dark #root {
   text-align: left;
   background: var(--color-base-200);
 }
+
+body.auth-page #root {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  text-align: left;
+}
