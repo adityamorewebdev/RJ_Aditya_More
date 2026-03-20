@@ -8,7 +8,10 @@ const RegisterPage = () => {
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState({ type: "", message: "" });
   const [loading, setLoading] = useState(false);
-
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const passwordsMatch = confirmPassword === "" || password === confirmPassword;
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   useEffect(() => {
     document.body.classList.add("auth-page");
     return () => {
@@ -20,10 +23,18 @@ const RegisterPage = () => {
     event.preventDefault();
     setStatus({ type: "", message: "" });
     setLoading(true);
-
+    if (password !== confirmPassword) {
+      // show an error — e.g. setError("Passwords do not match")
+      setStatus({ type: "error", message: "Passwords do not match." });
+      setLoading(false);
+      return;
+    }
     try {
       await apiPost("/api/auth/register", { email, password });
       setStatus({ type: "success", message: "Registration successful. Redirecting to login..." });
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
       setTimeout(() => navigate("/login"), 900);
     } catch (error) {
       const validationMessage = error.data?.errors
@@ -52,11 +63,10 @@ const RegisterPage = () => {
 
           {status.message && (
             <div
-              className={`mt-6 rounded-2xl border px-4 py-3 text-sm ${
-                status.type === "success"
-                  ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
-                  : "border-rose-400/40 bg-rose-500/15 text-rose-200"
-              }`}
+              className={`mt-6 rounded-2xl border px-4 py-3 text-sm ${status.type === "success"
+                ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+                : "border-rose-400/40 bg-rose-500/15 text-rose-200"
+                }`}
             >
               {status.message}
             </div>
@@ -76,17 +86,48 @@ const RegisterPage = () => {
             </label>
             <label className="block text-sm text-slate-200">
               Password
-              <input
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                minLength={8}
-                required
-                className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-sky-400/60 focus:outline-none focus:ring-2 focus:ring-sky-400/40"
-                placeholder="Minimum 8 characters"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  minLength={8}
+                  required
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-16 text-sm text-white placeholder:text-slate-400 focus:border-sky-400/60 focus:outline-none focus:ring-2 focus:ring-sky-400/40"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
             </label>
 
+            <label className="block text-sm text-slate-200">
+              Confirm Password
+              <div className="relative">
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  onPaste={(event) => event.preventDefault()}
+                  minLength={8}
+                  required
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-16 text-sm text-white placeholder:text-slate-400 focus:border-sky-400/60 focus:outline-none focus:ring-2 focus:ring-sky-400/40"
+                />                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+                >
+                  {showConfirmPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+              {!passwordsMatch && (
+                <span className="text-red-500 text-sm">Passwords do not match</span>
+              )}
+            </label>
             <button
               type="submit"
               disabled={loading}
