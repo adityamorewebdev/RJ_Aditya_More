@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiPost } from "../services/apiClient.js";
+import MonkeyAvatar from "../components/MonkeyAvatar.jsx";
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -54,11 +55,9 @@ const RegisterPage = () => {
       <div className="mx-auto flex min-h-screen max-w-6xl items-center justify-center px-6 py-12">
         <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl">
           <div className="space-y-3">
-            <p className="text-sm uppercase tracking-[0.2em] text-slate-300">Secure access</p>
+
             <h1 className="text-3xl font-semibold text-white">Create your account</h1>
-            <p className="text-sm text-slate-300">
-              Join the HMAC protected workspace and manage your profile securely.
-            </p>
+
           </div>
 
           {status.message && (
@@ -73,6 +72,7 @@ const RegisterPage = () => {
           )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <MonkeyAvatar showPassword={showPassword && showConfirmPassword} />
             <label className="block text-sm text-slate-200">
               Email
               <input
