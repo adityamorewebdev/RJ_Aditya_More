@@ -7,6 +7,9 @@ const PROJECTS = [
     },
     {
         id:3, name: "Register & Login", date:"23/06/2025"
+    },
+    {
+        id:4, name:"Real-Time Chat & Messaging System",date:"24/06/2025"
     }
 
 ]
