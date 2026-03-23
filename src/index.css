@@ -44,33 +44,23 @@
   --panel-outline: oklch(90% 0.058 230.902 / 0.12);
 }
 
-body {
-  margin: 0;
-  background: var(--app-background);
-  color: var(--color-base-content);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
-}
+@layer base {
+  body {
+    @apply m-0 font-sans;
+    background: var(--app-background);
+    color: var(--color-base-content);
+  }
 
-body.inquiries-dark {
-  background: var(--color-base-200);
-}
+  body.inquiries-dark {
+    background: var(--color-base-200);
+  }
 
-body.inquiries-dark #root {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  min-height: 100vh;
-  text-align: left;
-  background: var(--color-base-200);
-}
+  body.inquiries-dark #root {
+    @apply max-w-none m-0 p-0 w-full min-h-screen text-left;
+    background: var(--color-base-200);
+  }
 
-body.auth-page #root {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  min-height: 100vh;
-  text-align: left;
+  body.auth-page #root {
+    @apply max-w-none m-0 p-0 w-full min-h-screen text-left;
+  }
 }

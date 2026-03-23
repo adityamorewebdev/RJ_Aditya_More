@@ -98,7 +98,7 @@ const ChatApp = () => {
   }
 
   return (
-    <div className="chat-app">
+    <div class="flex h-screen bg-gradient-to-br from-[#0f172a] via-[#0c1222] to-[#1e1b4b] font-sans text-slate-200 overflow-hidden">
       {/* Connection banners */}
       {reconnecting && (
         <div className="connection-banner reconnecting">⟳ Reconnecting...</div>
