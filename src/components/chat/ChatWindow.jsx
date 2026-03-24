@@ -17,7 +17,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
   const topSentinelRef = useRef(null)
   const pendingRef = useRef(new Map()) // clientId -> optimistic message data
   const roomIdRef = useRef(room._id)
-  const isBotRoom = room.type === 'bot' || room._id === 'chat-buddy'
+  // const isBotRoom = room.type === 'bot' || room._id === 'chat-buddy'
 
   // Track room changes
   useEffect(() => {
@@ -84,7 +84,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
       sessionStorage.setItem('chat_room_seqs', JSON.stringify(seqs))
     })
     return unsub
-  // }, [on, markRead, isBotRoom])
+    // }, [on, markRead, isBotRoom])
   }, [on, markRead])
 
   // Listen for message status updates
@@ -108,7 +108,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
     })
     return unsub
   }, [on, userId])
-    // }, [on, userId, isBotRoom])
+  // }, [on, userId, isBotRoom])
 
   // Listen for typing updates
   useEffect(() => {
@@ -151,7 +151,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
     })
     return unsub
   }, [on, userId])
-    // }, [on, userId, isBotRoom])
+  // }, [on, userId, isBotRoom])
 
   // IntersectionObserver for loading more messages
   useEffect(() => {
@@ -296,7 +296,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
       const trySend = async () => {
         try {
           // const ack = await sendMessage({ roomId: room._id, content, clientId, mentions, attachments })
-          const ack = await sendMessage({ roomId: room._id, content, clientId, mentions})
+          const ack = await sendMessage({ roomId: room._id, content, clientId, mentions })
           // Reconcile: replace optimistic with real data
           setMessages((prev) =>
             prev.map((m) =>
@@ -332,7 +332,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
       trySend()
     },
     [room._id, userId, sendMessage, onRoomUpdate, messages]
-        // [room._id, userId, sendMessage, onRoomUpdate, isBotRoom, messages]
+    // [room._id, userId, sendMessage, onRoomUpdate, isBotRoom, messages]
   )
 
   // Retry failed message
@@ -360,7 +360,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
   let lastDate = ''
 
   return (
-    <>
+    <div className="flex flex-col h-full bg-[#313338] w-full min-w-0">
       <ChatHeader
         room={room}
         userId={userId}
@@ -369,53 +369,98 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
         onBack={onBack}
       />
 
-      <div className="messages-container" ref={messagesContainerRef}>
-        {hasMore && (
-          <div className="load-more-trigger" ref={topSentinelRef}>
-            {loadingMore ? <span className="spinner" /> : null}
-          </div>
-        )}
+      <div 
+        className="flex-1 overflow-y-auto w-full scrollbar-thin scrollbar-thumb-[#1A1B1E] scrollbar-track-transparent" 
+        ref={messagesContainerRef}
+      >
+        <div className="min-h-full flex flex-col justify-end">
+          {hasMore && (
+            <div className="flex justify-center items-center py-4 text-[#949BA4]" ref={topSentinelRef}>
+              {loadingMore ? (
+                <div className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+              ) : null}
+            </div>
+          )}
 
-        {loading && (
-          <div style={{ textAlign: 'center', padding: '40px', color: '#475569' }}>
-            <span className="spinner" />
-          </div>
-        )}
-
-        {messages.map((msg) => {
-          const dateLabel = getDateLabel(msg.createdAt)
-          const showDate = dateLabel !== lastDate
-          lastDate = dateLabel
-
-          return (
-            <div key={msg._id || msg.clientId}>
-              {showDate && (
-                <div className="date-separator">
-                  <span>{dateLabel}</span>
+          {loading && (
+            <div className="flex justify-center items-center py-10 w-full min-h-[50vh]">
+               <div className="w-8 h-8 border-[3px] border-[#5865F2] border-t-transparent rounded-full animate-spin"></div>
+            </div>
+          )}
+          
+          {/* Welcome Message for the chat */}
+          {!loading && !hasMore && messages.length > 0 && (
+            <div className="px-4 py-8 max-w-2xl mt-auto">
+              {room.type === 'group' ? (
+                <div className="w-16 h-16 rounded-[24px] bg-[#5865F2] flex items-center justify-center text-white text-3xl font-bold mb-4">
+                  #
+                </div>
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-indigo-500 flex items-center justify-center text-white text-3xl font-bold mb-4">
+                  @
                 </div>
               )}
-              <MessageBubble
-                message={msg}
-                isMine={
-                  (msg.senderId?._id || msg.senderId) === userId
-                }
-                isGroup={room.type === 'group'}
-                onRetry={() => handleRetry(msg)}
-              />
+              <h1 className="text-[#F2F3F5] text-[32px] font-bold mb-2 tracking-tight">
+                Welcome to {room.type === 'group' ? room.name : room.dmUser?.username || 'the beginning'}!
+              </h1>
+              <p className="text-[#949BA4] text-[16px]">
+                {room.type === 'group' 
+                  ? 'This is the start of the ' + room.name + ' group.' 
+                  : 'This is the beginning of your direct message history with @' + (room.dmUser?.username || 'user') + '.'}
+              </p>
+              <div className="w-full h-px bg-[#3F4147] mt-8 mb-4"></div>
             </div>
-          )
-        })}
+          )}
 
-        <div ref={messagesEndRef} />
+          {messages.map((msg, index) => {
+            const dateLabel = getDateLabel(msg.createdAt)
+            const showDate = dateLabel !== lastDate
+            lastDate = dateLabel
+            
+            // Should show full bubble if it's the first message of the day, 
+            // the first message in the list, 
+            // or the previous message was from a different sender,
+            // or if it's been more than 5 minutes since the last message
+            const prevMsg = messages[index - 1]
+            const isDifferentSender = !prevMsg || 
+              (msg.senderId?._id || msg.senderId) !== (prevMsg.senderId?._id || prevMsg.senderId)
+            const isLate = prevMsg && (new Date(msg.createdAt) - new Date(prevMsg.createdAt) > 5 * 60 * 1000)
+            const needFullHeader = showDate || isDifferentSender || isLate
+
+            // Actually I'll let MessageBubble handle it for now, and keep it straightforward
+            return (
+              <div key={msg._id || msg.clientId} className="w-full">
+                {showDate && (
+                  <div className="flex items-center justify-center my-4 group pointer-events-none px-4">
+                    <div className="h-px bg-[#3F4147] group-hover:bg-[#4E5058] flex-1 transition-colors"></div>
+                    <span className="px-2 text-[12px] font-semibold text-[#949BA4] group-hover:text-[#B5BAC1] transition-colors bg-[#313338] pointer-events-auto cursor-default">
+                      {dateLabel}
+                    </span>
+                    <div className="h-px bg-[#3F4147] group-hover:bg-[#4E5058] flex-1 transition-colors"></div>
+                  </div>
+                )}
+                <MessageBubble
+                  message={msg}
+                  isMine={
+                    (msg.senderId?._id || msg.senderId) === userId
+                  }
+                  isGroup={room.type === 'group'}
+                  onRetry={() => handleRetry(msg)}
+                  showFullHeader={true} // In more advanced implementation, pass needFullHeader
+                />
+              </div>
+            )
+          })}
+
+          <div ref={messagesEndRef} className="h-4" />
+        </div>
       </div>
 
       <MessageInput
         roomId={room._id}
         onSend={handleSend}
-        // disableTyping={isBotRoom}
-        // disableAttachments={isBotRoom}
       />
-    </>
+    </div>
   )
 }
 

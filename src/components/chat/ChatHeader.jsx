@@ -32,28 +32,18 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
     )?.user?.username || 'Chat'
   }
 
-  const getAvatarUrl = () => {
-    if (room.type === 'bot') return null
-    if (room.type === 'group') return room.avatarUrl
-    return room.dmUser?.avatarUrl
-  }
-
-  const getAvatar = () => {
-    return getDisplayName()[0]?.toUpperCase() || '?'
-  }
-
   const getStatus = () => {
     if (typingUsers.length > 0) {
-      return { text: 'typing...', className: 'typing' }
+      return { text: 'typing...', className: 'text-[#23A559] font-medium' }
     }
 
     if (room.type === 'bot') {
-      return { text: 'online', className: '' }
+      return { text: 'online', className: 'text-[#949BA4]' }
     }
 
     if (room.type === 'group') {
       const memberCount = roomDetails?.members?.length || room.members?.length || 0
-      return { text: `${memberCount} members`, className: '' }
+      return { text: `${memberCount} members`, className: 'text-[#949BA4]' }
     }
 
     // DM: check presence
@@ -66,31 +56,42 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
     }
 
     const statusValue = presence?.status ?? 'offline'
-    if (statusValue === 'online' || statusValue === 'ONLINE') return { text: 'online', className: '' }
-    return { text: 'offline', className: 'offline' }
+    if (statusValue === 'online' || statusValue === 'ONLINE') return { text: 'online', className: 'text-[#949BA4]' }
+    return { text: 'offline', className: 'text-[#949BA4]' }
   }
 
   const statusInfo = getStatus()
-  const avatarUrl = getAvatarUrl()
+  const isGroup = room.type === 'group'
 
   return (
-    <div className="chat-header">
-      <button className="mobile-back-btn" onClick={onBack}>← Back</button>
+    <div className="h-12 border-b border-[#1E1F22]/60 flex items-center px-4 shadow-sm shrink-0 bg-[#313338] z-10 w-full relative before:absolute before:bottom-[-2px] before:left-0 before:right-0 before:h-[2px] before:shadow-[0_1px_2px_rgba(0,0,0,0.2)]">
+      <button 
+        className="md:hidden mr-4 w-8 h-8 rounded hover:bg-[#3F4147] flex items-center justify-center text-[#B5BAC1] transition-colors" 
+        onClick={onBack}
+        title="Back"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
 
-      <div className="conversation-avatar">
-        {avatarUrl ? (
-          <img src={avatarUrl} alt="" style={{ width: 40, height: 40, borderRadius: '50%' }} />
-        ) : (
-          <div className="avatar-placeholder" style={{ width: 40, height: 40, fontSize: 16 }}>
-            {getAvatar()}
-          </div>
-        )}
-      </div>
-
-      <div className="chat-header-info">
-        <div className="chat-header-name">{getDisplayName()}</div>
-        <div className={`chat-header-status ${statusInfo.className}`}>
-          {statusInfo.text}
+      <div className="flex items-center min-w-0">
+        <span className="text-[#80848E] text-[24px] font-light mr-2 select-none select-none">
+          {isGroup ? '#' : '@'}
+        </span>
+        <h2 className="text-[#F2F3F5] font-semibold text-[16px] whitespace-nowrap overflow-hidden text-ellipsis mr-3">
+          {getDisplayName()}
+        </h2>
+        <div className={`text-[14px] whitespace-nowrap overflow-hidden text-ellipsis ${statusInfo.className}`}>
+          {isGroup && roomDetails?.description ? (
+            <span className="text-[#949BA4] border-l border-[#4E5058] pl-3 ml-1 block truncate max-w-[300px]">
+              {roomDetails.description || 'Welcome to the server!'}
+            </span>
+          ) : (
+            <span className="border-l border-[#4E5058] pl-3 ml-1">
+              {statusInfo.text}
+            </span>
+          )}
         </div>
       </div>
     </div>
