@@ -102,7 +102,39 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
   useEffect(() => {
     const unsub = on('typing:update', (data) => {
       if (data.roomId !== roomIdRef.current) return
-      setTypingUsers(data.typingUsers.filter((id) => id !== userId))
+      const normalizeId = (value) => {
+        if (!value) return null
+        if (typeof value === 'object') {
+          return (value._id || value.id || value.userId || value.user)?.toString?.() || null
+        }
+        return value.toString()
+      }
+
+      if (Array.isArray(data.typingUsers)) {
+        const next = data.typingUsers
+          .map(normalizeId)
+          .filter((id) => id && id !== userId)
+        setTypingUsers(next)
+        return
+      }
+
+      const singleId = normalizeId(data.userId)
+      if (!singleId || singleId === userId) return
+
+      const isTyping =
+        data.isTyping ??
+        data.typing ??
+        (data.status ? data.status === 'start' : undefined)
+
+      setTypingUsers((prev) => {
+        const next = new Set(prev)
+        if (isTyping === false) {
+          next.delete(singleId)
+        } else {
+          next.add(singleId)
+        }
+        return Array.from(next)
+      })
     })
     return unsub
   }, [on, userId])

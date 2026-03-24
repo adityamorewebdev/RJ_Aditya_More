@@ -10,6 +10,7 @@ import '../../styles/chat.css'
 
 const ChatApp = () => {
   const { user, logout } = useChatAuth()
+  const userId = user?.id || user?._id
   const { connected, reconnecting, on } = useSocket()
   const [rooms, setRooms] = useState([])
   const [activeRoom, setActiveRoom] = useState(null)
@@ -138,7 +139,7 @@ const ChatApp = () => {
           activeRoom={activeRoom}
           presenceMap={presenceMap}
           onSelect={handleSelectRoom}
-          userId={user?.id}
+          userId={userId}
         />
       </div>
 
@@ -147,7 +148,7 @@ const ChatApp = () => {
         {activeRoom ? (
           <ChatWindow
             room={activeRoom}
-            userId={user?.id}
+            userId={userId}
             presenceMap={presenceMap}
             onBack={() => setSidebarOpen(true)}
             onRoomUpdate={fetchRooms}

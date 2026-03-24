@@ -28,7 +28,7 @@ const MessageInput = ({ roomId, onSend }) => {
       clearTimeout(typingTimeoutRef.current)
     }
 
-    // Stop typing after 3s silence
+    // Stop typing after a few seconds of silence
     typingTimeoutRef.current = setTimeout(() => {
       isTypingRef.current = false
       stopTyping(roomId)
