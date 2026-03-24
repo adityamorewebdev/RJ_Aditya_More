@@ -1,5 +1,17 @@
 import TickIcon from './TickIcon'
-const MessageBubble = ({ message, isMine, isGroup, onRetry,room }) => {
+const MessageBubble = ({
+  message,
+  isMine,
+  isGroup,
+  onRetry,
+  room,
+  onEdit,
+  onDelete,
+  onContextMenu,
+  canEdit,
+  canDeleteForMe,
+  canDeleteForAll,
+}) => {
   const formatTime = (dateStr) => {
     if (!dateStr) return ''
     const d = new Date(dateStr)
@@ -113,7 +125,10 @@ const MessageBubble = ({ message, isMine, isGroup, onRetry,room }) => {
   const senderInitials = senderName[0]?.toUpperCase() || '?'
 
   return (
-    <div className={`group flex flex-row px-4 py-0.5 mt-[17px] hover:bg-[#2E3035]/50 ${isMine ? '' : ''}`}>
+    <div
+      className={`group flex flex-row px-4 py-0.5 mt-[17px] hover:bg-[#2E3035]/50 ${isMine ? '' : ''}`}
+      onContextMenu={(e) => onContextMenu?.(e, message)}
+    >
       <div className="w-10 h-10 rounded-full mr-4 shrink-0 cursor-pointer mt-0.5 hover:opacity-80 transition-opacity bg-indigo-500 overflow-hidden flex items-center justify-center text-white text-[16px] font-semibold">
         {senderAvatar ? (
           <img src={senderAvatar} alt={senderName} className="w-full h-full object-cover" />
@@ -123,12 +138,26 @@ const MessageBubble = ({ message, isMine, isGroup, onRetry,room }) => {
       </div>
 
       <div className="flex flex-col min-w-0 flex-1 relative group">
-        {/* Hover action bar (placeholder) */}
-        {!message._optimistic && (
-          <div className="absolute top-[-16px] right-2 bg-[#313338] border border-[#1E1F22] shadow-sm rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity h-8 px-1">
-            <div className="w-7 h-7 hover:bg-[#3F4147] rounded flex items-center justify-center cursor-pointer text-[#B5BAC1] hover:text-[#DBDEE1] text-[16px] font-bold" title="Add Reaction">
-              +
-            </div>
+        {!message._optimistic && (canEdit || canDeleteForMe || canDeleteForAll) && (
+          <div className="absolute top-[-16px] right-2 bg-[#313338] border border-[#1E1F22] shadow-sm rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity h-8 px-1 gap-1">
+            {canEdit && (
+              <button
+                className="px-2 h-7 hover:bg-[#3F4147] rounded text-[#B5BAC1] hover:text-[#DBDEE1] text-[12px] font-semibold"
+                onClick={() => onEdit?.(message)}
+                title="Edit message"
+              >
+                Edit
+              </button>
+            )}
+            {(canDeleteForMe || canDeleteForAll) && (
+              <button
+                className="px-2 h-7 hover:bg-[#3F4147] rounded text-[#F2A3A5] hover:text-[#F23F42] text-[12px] font-semibold"
+                onClick={() => onDelete?.(message)}
+                title="Delete message"
+              >
+                Delete
+              </button>
+            )}
           </div>
         )}
 
@@ -144,6 +173,9 @@ const MessageBubble = ({ message, isMine, isGroup, onRetry,room }) => {
         {message.content && (
           <div className={`text-[15px] leading-[1.375rem] text-[#DBDEE1] whitespace-pre-wrap ${message.status === 'failed' ? 'opacity-70' : ''}`}>
             {renderContent()}
+            {message.editedAt && (
+              <span className="text-[12px] text-[#949BA4] ml-2">(edited)</span>
+            )}
           </div>
         )}
 

@@ -60,7 +60,16 @@ export const SocketProvider = ({ children }) => {
     })
 
     // Forward all known events to registered listeners
-    const eventNames = ['message:new', 'message:status', 'typing:update', 'presence:update', 'notification:new', 'room:created']
+    const eventNames = [
+      'message:new',
+      'message:status',
+      'message:edit',
+      'message:delete',
+      'typing:update',
+      'presence:update',
+      'notification:new',
+      'room:created',
+    ]
     for (const eventName of eventNames) {
       socket.on(eventName, (data) => {
         const cbs = listenersRef.current[eventName]
@@ -112,6 +121,44 @@ export const SocketProvider = ({ children }) => {
     })
   }, [])
 
+  const editMessage = useCallback((data) => {
+    return new Promise((resolve, reject) => {
+      if (!socketRef.current?.connected) {
+        return reject(new Error('Not connected'))
+      }
+      const timeout = setTimeout(() => {
+        reject(new Error('ACK timeout'))
+      }, 5000)
+      socketRef.current.emit('message:edit', data, (response) => {
+        clearTimeout(timeout)
+        if (response.error) {
+          reject(new Error(response.error))
+        } else {
+          resolve(response)
+        }
+      })
+    })
+  }, [])
+
+  const deleteMessage = useCallback((data) => {
+    return new Promise((resolve, reject) => {
+      if (!socketRef.current?.connected) {
+        return reject(new Error('Not connected'))
+      }
+      const timeout = setTimeout(() => {
+        reject(new Error('ACK timeout'))
+      }, 5000)
+      socketRef.current.emit('message:delete', data, (response) => {
+        clearTimeout(timeout)
+        if (response.error) {
+          reject(new Error(response.error))
+        } else {
+          resolve(response)
+        }
+      })
+    })
+  }, [])
+
   const markRead = useCallback((roomId, sequenceNo) => {
     socketRef.current?.emit('message:read', { roomId, sequenceNo })
   }, [])
@@ -135,12 +182,14 @@ export const SocketProvider = ({ children }) => {
       reconnecting,
       on,
       sendMessage,
+      editMessage,
+      deleteMessage,
       markRead,
       startTyping,
       stopTyping,
       joinRoom,
     }),
-    [connected, reconnecting, on, sendMessage, markRead, startTyping, stopTyping, joinRoom]
+    [connected, reconnecting, on, sendMessage, editMessage, deleteMessage, markRead, startTyping, stopTyping, joinRoom]
   )
 
   return <SocketContext.Provider value={value}>{children}</SocketContext.Provider>

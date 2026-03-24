@@ -6,12 +6,15 @@ import MessageBubble from './MessageBubble.jsx'
 import MessageInput from './MessageInput.jsx'
 
 const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
-  const { on, sendMessage, markRead, joinRoom } = useSocket()
+  const { on, sendMessage, editMessage, deleteMessage, markRead, joinRoom } = useSocket()
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(true)
   const [typingUsers, setTypingUsers] = useState([])
+  const [contextMenu, setContextMenu] = useState({ open: false, x: 0, y: 0, message: null })
+  const [editModal, setEditModal] = useState({ open: false, message: null, text: '', loading: false })
+  const [deleteModal, setDeleteModal] = useState({ open: false, message: null, loading: false })
   const messagesEndRef = useRef(null)
   const messagesContainerRef = useRef(null)
   const topSentinelRef = useRef(null)
@@ -110,6 +113,53 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
   }, [on, userId])
   // }, [on, userId, isBotRoom])
 
+  // Listen for message edits
+  useEffect(() => {
+    const unsub = on('message:edit', (data) => {
+      if (data.roomId !== roomIdRef.current) return
+      setMessages((prev) =>
+        prev.map((m) =>
+          m._id === data.messageId ? { ...m, content: data.content, editedAt: data.editedAt } : m
+        )
+      )
+    })
+    return unsub
+  }, [on])
+
+  // Listen for message deletions (for everyone)
+  useEffect(() => {
+    const unsub = on('message:delete', (data) => {
+      if (data.roomId !== roomIdRef.current) return
+      if (data.mode === 'all') {
+        setMessages((prev) => prev.filter((m) => m._id !== data.messageId))
+      }
+    })
+    return unsub
+  }, [on])
+
+  // Close context menu on outside click/escape/scroll
+  useEffect(() => {
+    if (!contextMenu.open) return
+
+    const handleClick = () => closeContextMenu()
+    const handleKey = (e) => {
+      if (e.key === 'Escape') closeContextMenu()
+    }
+    const handleScroll = () => closeContextMenu()
+
+    window.addEventListener('click', handleClick)
+    window.addEventListener('contextmenu', handleClick)
+    window.addEventListener('keydown', handleKey)
+    messagesContainerRef.current?.addEventListener('scroll', handleScroll)
+
+    return () => {
+      window.removeEventListener('click', handleClick)
+      window.removeEventListener('contextmenu', handleClick)
+      window.removeEventListener('keydown', handleKey)
+      messagesContainerRef.current?.removeEventListener('scroll', handleScroll)
+    }
+  }, [contextMenu.open])
+
   // Listen for typing updates
   useEffect(() => {
     // if (isBotRoom) return
@@ -203,6 +253,35 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const isWithinEditWindow = (msg) => {
+    if (!msg?.createdAt) return false
+    const createdAt = new Date(msg.createdAt).getTime()
+    return Date.now() - createdAt <= 5 * 60 * 1000
+  }
+
+  const openContextMenu = (event, msg) => {
+    if (!msg || msg._optimistic) return
+    event.preventDefault()
+    setContextMenu({ open: true, x: event.clientX, y: event.clientY, message: msg })
+  }
+
+  const closeContextMenu = () => {
+    setContextMenu({ open: false, x: 0, y: 0, message: null })
+  }
+
+  const openEditModal = (msg) => {
+    if (!msg) return
+    if (!isWithinEditWindow(msg)) return
+    setEditModal({ open: true, message: msg, text: msg.content || '', loading: false })
+    closeContextMenu()
+  }
+
+  const openDeleteModal = (msg) => {
+    if (!msg) return
+    setDeleteModal({ open: true, message: msg, loading: false })
+    closeContextMenu()
   }
 
   // Send message with optimistic UI
@@ -344,6 +423,41 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
     [handleSend]
   )
 
+  const handleConfirmEdit = async () => {
+    const msg = editModal.message
+    if (!msg) return
+    const trimmed = editModal.text.trim()
+    if (!trimmed) return
+
+    setEditModal((prev) => ({ ...prev, loading: true }))
+    try {
+      await editMessage({ roomId: room._id, messageId: msg._id, content: trimmed })
+      setMessages((prev) =>
+        prev.map((m) =>
+          m._id === msg._id ? { ...m, content: trimmed, editedAt: new Date().toISOString() } : m
+        )
+      )
+      setEditModal({ open: false, message: null, text: '', loading: false })
+    } catch (err) {
+      console.error('Failed to edit message:', err)
+      setEditModal((prev) => ({ ...prev, loading: false }))
+    }
+  }
+
+  const handleConfirmDelete = async (mode) => {
+    const msg = deleteModal.message
+    if (!msg) return
+    setDeleteModal((prev) => ({ ...prev, loading: true }))
+    try {
+      await deleteMessage({ roomId: room._id, messageId: msg._id, mode })
+      setMessages((prev) => prev.filter((m) => m._id !== msg._id))
+      setDeleteModal({ open: false, message: null, loading: false })
+    } catch (err) {
+      console.error('Failed to delete message:', err)
+      setDeleteModal((prev) => ({ ...prev, loading: false }))
+    }
+  }
+
   // Group messages by date
   const getDateLabel = (dateStr) => {
     const d = new Date(dateStr)
@@ -447,6 +561,11 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
               (msg.senderId?._id || msg.senderId) !== (prevMsg.senderId?._id || prevMsg.senderId)
             const isLate = prevMsg && (new Date(msg.createdAt) - new Date(prevMsg.createdAt) > 5 * 60 * 1000)
             const needFullHeader = showDate || isDifferentSender || isLate
+            const isMineMessage = (msg.senderId?._id || msg.senderId) === userId
+            const withinEditWindow = isWithinEditWindow(msg)
+            const canEdit = isMineMessage && withinEditWindow && !msg._optimistic && (msg.content || '').trim().length > 0
+            const canDeleteForAll = isMineMessage && withinEditWindow && !msg._optimistic
+            const canDeleteForMe = !msg._optimistic
 
             // Actually I'll let MessageBubble handle it for now, and keep it straightforward
             return (
@@ -462,13 +581,17 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
                 )}
                 <MessageBubble
                   message={msg}
-                  isMine={
-                    (msg.senderId?._id || msg.senderId) === userId
-                  }
+                  isMine={isMineMessage}
                   isGroup={room.type === 'group'}
                   onRetry={() => handleRetry(msg)}
                   showFullHeader={true} // In more advanced implementation, pass needFullHeader
                   room={room}
+                  onEdit={openEditModal}
+                  onDelete={openDeleteModal}
+                  onContextMenu={openContextMenu}
+                  canEdit={canEdit}
+                  canDeleteForMe={canDeleteForMe}
+                  canDeleteForAll={canDeleteForAll}
                 />
               </div>
             )
@@ -482,6 +605,108 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
         roomId={room._id}
         onSend={handleSend}
       />
+
+      {/* Custom Context Menu */}
+      {contextMenu.open && contextMenu.message && (
+        <div
+          className="fixed z-50 min-w-[180px] bg-[#1E1F22] border border-[#2B2D31] rounded-md shadow-lg py-2 text-[#DBDEE1] text-[13px]"
+          style={{ top: contextMenu.y, left: contextMenu.x }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            className={`w-full text-left px-3 py-2 hover:bg-[#2B2D31] ${(!contextMenu.message || !isWithinEditWindow(contextMenu.message) || (contextMenu.message.senderId?._id || contextMenu.message.senderId) !== userId || !(contextMenu.message.content || '').trim()) ? 'opacity-40 cursor-not-allowed' : ''}`}
+            onClick={() => {
+              const isMine = (contextMenu.message.senderId?._id || contextMenu.message.senderId) === userId
+              if (!isMine || !isWithinEditWindow(contextMenu.message) || !(contextMenu.message.content || '').trim()) return
+              openEditModal(contextMenu.message)
+            }}
+          >
+            Edit message
+          </button>
+          <button
+            className="w-full text-left px-3 py-2 hover:bg-[#2B2D31]"
+            onClick={() => openDeleteModal(contextMenu.message)}
+          >
+            Delete
+          </button>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editModal.open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-md bg-[#2B2D31] border border-[#1E1F22] rounded-lg shadow-xl p-5">
+            <h3 className="text-[#F2F3F5] text-[16px] font-semibold mb-3">Edit message</h3>
+            <textarea
+              className="w-full min-h-[120px] bg-[#1E1F22] border border-[#3F4147] rounded-md p-3 text-[#DBDEE1] text-[14px] focus:outline-none focus:border-[#5865F2]"
+              value={editModal.text}
+              onChange={(e) => setEditModal((prev) => ({ ...prev, text: e.target.value }))}
+            />
+            <div className="flex justify-end gap-2 mt-4">
+              <button
+                className="px-4 py-2 rounded-md text-[#DBDEE1] hover:bg-[#3F4147]"
+                onClick={() => setEditModal({ open: false, message: null, text: '', loading: false })}
+                disabled={editModal.loading}
+              >
+                Cancel
+              </button>
+              <button
+                className="px-4 py-2 rounded-md bg-[#5865F2] text-white hover:bg-[#4752C4] disabled:opacity-60"
+                onClick={handleConfirmEdit}
+                disabled={editModal.loading || !editModal.text.trim()}
+              >
+                {editModal.loading ? 'Saving...' : 'Save'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteModal.open && deleteModal.message && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-md bg-[#2B2D31] border border-[#1E1F22] rounded-lg shadow-xl p-5">
+            <h3 className="text-[#F2F3F5] text-[16px] font-semibold mb-2">Delete message</h3>
+            <p className="text-[#B5BAC1] text-[13px] mb-4">
+              Choose how you want to delete this message.
+            </p>
+            <div className="flex flex-col gap-2">
+              <button
+                className={`w-full px-4 py-2 rounded-md text-left bg-[#1E1F22] hover:bg-[#2B2D31] text-[#DBDEE1] disabled:opacity-50`}
+                onClick={() => handleConfirmDelete('me')}
+                disabled={deleteModal.loading}
+              >
+                Delete for me
+              </button>
+              <button
+                className="w-full px-4 py-2 rounded-md text-left bg-[#3A1F22] hover:bg-[#4A2327] text-[#F2A3A5] disabled:opacity-50"
+                onClick={() => handleConfirmDelete('all')}
+                disabled={
+                  deleteModal.loading ||
+                  (deleteModal.message.senderId?._id || deleteModal.message.senderId) !== userId ||
+                  !isWithinEditWindow(deleteModal.message)
+                }
+              >
+                Delete for everyone
+                {!isWithinEditWindow(deleteModal.message) && (
+                  <span className="text-[11px] text-[#C9CDD3] ml-2">
+                    (5 minute window)
+                  </span>
+                )}
+              </button>
+            </div>
+            <div className="flex justify-end mt-4">
+              <button
+                className="px-4 py-2 rounded-md text-[#DBDEE1] hover:bg-[#3F4147]"
+                onClick={() => setDeleteModal({ open: false, message: null, loading: false })}
+                disabled={deleteModal.loading}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
