@@ -36,9 +36,10 @@ const ChatApp = () => {
   // Listen for presence updates
   useEffect(() => {
     const unsub = on('presence:update', (data) => {
+      const id = typeof data.userId === 'object' ? data.userId.toString() : String(data.userId)
       setPresenceMap((prev) => ({
         ...prev,
-        [data.userId]: { status: data.status, lastSeen: data.lastSeen },
+        [id]: { status: data.status, lastSeen: data.lastSeen },
       }))
     })
     return unsub
@@ -99,84 +100,88 @@ const ChatApp = () => {
   }
 
   return (
-    <div class="flex h-screen bg-gradient-to-br from-[#0f172a] via-[#0c1222] to-[#1e1b4b] font-sans text-slate-200 overflow-hidden">
-      {/* Connection banners */}
-      {reconnecting && (
-        <div className="connection-banner reconnecting">⟳ Reconnecting...</div>
-      )}
-      {!connected && !reconnecting && (
-        <div className="connection-banner offline">Disconnected — trying to reconnect...</div>
-      )}
+    <div className="h-screen w-screen bg-[#0b141a] text-slate-100">
+      <div className="relative flex h-full w-full">
+        {/* Connection banners */}
+        {reconnecting && (
+          <div className="connection-banner reconnecting">Reconnecting...</div>
+        )}
+        {!connected && !reconnecting && (
+          <div className="connection-banner offline">Disconnected - trying to reconnect...</div>
+        )}
 
-      {/* Sidebar */}
-      <div className={`chat-sidebar ${sidebarOpen ? 'open' : ''}`}>
-        {/* User profile */}
-        <div className="user-profile">
-          <div className="avatar-placeholder">
-            {user?.username?.[0]?.toUpperCase() || '?'}
+        {/* Sidebar */}
+        <div
+          className={`chat-sidebar ${sidebarOpen ? 'open' : ''} flex h-full w-full max-w-[420px] flex-col border-r border-white/10 bg-[#111b21]`}
+        >
+          {/* User profile */}
+          <div className="user-profile border-b border-white/10 bg-[#202c33]">
+            <div className="avatar-placeholder">
+              {user?.username?.[0]?.toUpperCase() || '?'}
+            </div>
+            <div>
+              <div className="user-profile-name">{user?.username}</div>
+              <div className="user-profile-email">{user?.email}</div>
+            </div>
+            <button className="logout-btn" onClick={logout}>Logout</button>
           </div>
-          <div>
-            <div className="user-profile-name">{user?.username}</div>
-            <div className="user-profile-email">{user?.email}</div>
+
+          <div className="sidebar-header bg-[#111b21]">
+            <h2>Chats</h2>
+            <div className="sidebar-actions">
+              <button className="sidebar-btn" onClick={() => setShowNewChat(true)}>
+                + Chat
+              </button>
+              <button className="sidebar-btn" onClick={() => setShowCreateGroup(true)}>
+                + Group
+              </button>
+            </div>
           </div>
-          <button className="logout-btn" onClick={logout}>Logout</button>
-        </div>
 
-        <div className="sidebar-header">
-          <h2>Chats</h2>
-          <div className="sidebar-actions">
-            <button className="sidebar-btn" onClick={() => setShowNewChat(true)}>
-              + Chat
-            </button>
-            <button className="sidebar-btn" onClick={() => setShowCreateGroup(true)}>
-              + Group
-            </button>
-          </div>
-        </div>
-
-        <ConversationList
-          rooms={rooms}
-          activeRoom={activeRoom}
-          presenceMap={presenceMap}
-          onSelect={handleSelectRoom}
-          userId={userId}
-        />
-      </div>
-
-      {/* Main chat area */}
-      <div className="chat-main">
-        {activeRoom ? (
-          <ChatWindow
-            room={activeRoom}
-            userId={userId}
+          <ConversationList
+            rooms={rooms}
+            activeRoom={activeRoom}
             presenceMap={presenceMap}
-            onBack={() => setSidebarOpen(true)}
-            onRoomUpdate={fetchRooms}
+            onSelect={handleSelectRoom}
+            userId={userId}
           />
-        ) : (
-          <div className="chat-empty">
-            <div className="chat-empty-icon">💬</div>
-            <p>Select a conversation or start a new chat</p>
-            <button className="mobile-back-btn" onClick={() => setSidebarOpen(true)}>
-              ← Show conversations
-            </button>
-          </div>
+        </div>
+
+        {/* Main chat area */}
+        <div className="chat-main flex h-full min-w-0 flex-1 flex-col bg-[#0b141a]">
+          {activeRoom ? (
+            <ChatWindow
+              room={activeRoom}
+              userId={userId}
+              presenceMap={presenceMap}
+              onBack={() => setSidebarOpen(true)}
+              onRoomUpdate={fetchRooms}
+            />
+          ) : (
+            <div className="chat-empty flex h-full flex-1 flex-col items-center justify-center gap-3 bg-[#0b141a] text-slate-300">
+              <div className="text-4xl">Chat</div>
+              <p>Select a conversation or start a new chat</p>
+              <button className="mobile-back-btn" onClick={() => setSidebarOpen(true)}>
+                Back to conversations
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Modals */}
+        {showNewChat && (
+          <NewChatModal
+            onClose={() => setShowNewChat(false)}
+            onCreated={handleRoomCreated}
+          />
+        )}
+        {showCreateGroup && (
+          <CreateGroupModal
+            onClose={() => setShowCreateGroup(false)}
+            onCreated={handleRoomCreated}
+          />
         )}
       </div>
-
-      {/* Modals */}
-      {showNewChat && (
-        <NewChatModal
-          onClose={() => setShowNewChat(false)}
-          onCreated={handleRoomCreated}
-        />
-      )}
-      {showCreateGroup && (
-        <CreateGroupModal
-          onClose={() => setShowCreateGroup(false)}
-          onCreated={handleRoomCreated}
-        />
-      )}
     </div>
   )
 }

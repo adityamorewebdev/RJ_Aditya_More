@@ -4,6 +4,16 @@ import { chatApiGet } from '../../services/chatApiClient.js'
 const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
   const [roomDetails, setRoomDetails] = useState(null)
 
+  const normalizeId = (value) => {
+    if (!value) return null
+    if (typeof value === 'object') {
+      if (value._id) return value._id.toString()
+      if (value.userId) return normalizeId(value.userId)
+      if (value.user) return normalizeId(value.user)
+    }
+    return String(value)
+  }
+
   useEffect(() => {
     chatApiGet(`/api/rooms/${room._id}`)
       .then((data) => setRoomDetails(data.room))
@@ -37,15 +47,16 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
     }
 
     // DM: check presence
-    const other = room.members?.find((m) => {
-      const id = typeof m.userId === 'object' ? m.userId.toString() : m.userId
-      return id !== userId
-    })
-    const otherId = other ? (typeof other.userId === 'object' ? other.userId.toString() : other.userId) : null
-    const presence = otherId ? presenceMap[otherId] : null
-    const status = presence?.status || room.dmUser?.status || 'offline'
+    const other = room.members?.find((m) => normalizeId(m.userId ?? m.user ?? m) !== normalizeId(userId))
+    const otherId = normalizeId(other?.userId ?? other?.user ?? other)
+    let presence = otherId ? presenceMap[otherId] : null
+    if (!presence && otherId) {
+      const key = Object.keys(presenceMap || {}).find((k) => String(k) === String(otherId))
+      presence = key ? presenceMap[key] : null
+    }
 
-    if (status === 'online') return { text: 'online', className: '' }
+    const statusValue = presence?.status ?? 'offline'
+    if (statusValue === 'online' || statusValue === 'ONLINE') return { text: 'online', className: '' }
     return { text: 'offline', className: 'offline' }
   }
 
