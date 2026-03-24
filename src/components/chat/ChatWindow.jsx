@@ -283,7 +283,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
         createdAt: new Date().toISOString(),
         sequenceNo: Infinity, // sort to end
         mentions,
-        // attachments,
+        attachments,
         _optimistic: true,
       }
 
@@ -295,8 +295,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
 
       const trySend = async () => {
         try {
-          // const ack = await sendMessage({ roomId: room._id, content, clientId, mentions, attachments })
-          const ack = await sendMessage({ roomId: room._id, content, clientId, mentions })
+          const ack = await sendMessage({ roomId: room._id, content, clientId, mentions, attachments })
           // Reconcile: replace optimistic with real data
           setMessages((prev) =>
             prev.map((m) =>
@@ -369,8 +368,8 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
         onBack={onBack}
       />
 
-      <div 
-        className="flex-1 overflow-y-auto w-full scrollbar-thin scrollbar-thumb-[#1A1B1E] scrollbar-track-transparent" 
+      <div
+        className="flex-1 overflow-y-auto w-full scrollbar-thin scrollbar-thumb-[#1A1B1E] scrollbar-track-transparent"
         ref={messagesContainerRef}
       >
         <div className="min-h-full flex flex-col justify-end">
@@ -384,10 +383,10 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
 
           {loading && (
             <div className="flex justify-center items-center py-10 w-full min-h-[50vh]">
-               <div className="w-8 h-8 border-[3px] border-[#5865F2] border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-8 h-8 border-[3px] border-[#5865F2] border-t-transparent rounded-full animate-spin"></div>
             </div>
           )}
-          
+
           {/* Welcome Message for the chat */}
           {!loading && !hasMore && messages.length > 0 && (
             <div className="px-4 py-8 max-w-2xl mt-auto">
@@ -404,8 +403,8 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
                 Welcome to {room.type === 'group' ? room.name : room.dmUser?.username || 'the beginning'}!
               </h1>
               <p className="text-[#949BA4] text-[16px]">
-                {room.type === 'group' 
-                  ? 'This is the start of the ' + room.name + ' group.' 
+                {room.type === 'group'
+                  ? 'This is the start of the ' + room.name + ' group.'
                   : 'This is the beginning of your direct message history with @' + (room.dmUser?.username || 'user') + '.'}
               </p>
               <div className="w-full h-px bg-[#3F4147] mt-8 mb-4"></div>
@@ -416,13 +415,13 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
             const dateLabel = getDateLabel(msg.createdAt)
             const showDate = dateLabel !== lastDate
             lastDate = dateLabel
-            
+
             // Should show full bubble if it's the first message of the day, 
             // the first message in the list, 
             // or the previous message was from a different sender,
             // or if it's been more than 5 minutes since the last message
             const prevMsg = messages[index - 1]
-            const isDifferentSender = !prevMsg || 
+            const isDifferentSender = !prevMsg ||
               (msg.senderId?._id || msg.senderId) !== (prevMsg.senderId?._id || prevMsg.senderId)
             const isLate = prevMsg && (new Date(msg.createdAt) - new Date(prevMsg.createdAt) > 5 * 60 * 1000)
             const needFullHeader = showDate || isDifferentSender || isLate

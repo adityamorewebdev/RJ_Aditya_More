@@ -40,8 +40,12 @@ export const SocketProvider = ({ children }) => {
       setConnected(true)
       setReconnecting(false)
 
-      // Sync missed messages on reconnect
+      // Re-join all active rooms on reconnect
       const roomSeqs = JSON.parse(sessionStorage.getItem('chat_room_seqs') || '{}')
+      Object.keys(roomSeqs).forEach((roomId) => {
+        socket.emit('room:join', roomId)  // ← add this
+      })
+
       if (Object.keys(roomSeqs).length > 0) {
         socket.emit('sync', roomSeqs)
       }
@@ -86,16 +90,19 @@ export const SocketProvider = ({ children }) => {
 
   const sendMessage = useCallback((data) => {
     return new Promise((resolve, reject) => {
+      console.log('socket connected?', socketRef.current?.connected)
+      console.log('socket id:', socketRef.current?.id)
       if (!socketRef.current?.connected) {
         return reject(new Error('Not connected'))
       }
-
       const timeout = setTimeout(() => {
         reject(new Error('ACK timeout'))
       }, 5000)
+      console.log('emitting message:send with:', data)
 
       socketRef.current.emit('message:send', data, (response) => {
         clearTimeout(timeout)
+        console.log('ack response:', response)  // ← what does this say?
         if (response.error) {
           reject(new Error(response.error))
         } else {

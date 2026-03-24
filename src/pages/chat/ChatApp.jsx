@@ -59,7 +59,7 @@ const ChatApp = () => {
             return {
               ...r,
               lastMessage: {
-                content: msg.content,
+                content: msg.content || '',
                 sentAt: msg.createdAt,
                 senderId: msg.senderId?._id || msg.senderId,
               },
