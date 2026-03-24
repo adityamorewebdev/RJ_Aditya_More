@@ -1,12 +1,15 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
+import EmojiPicker from 'emoji-picker-react'
 import { useSocket } from '../../context/SocketContext.jsx'
 
-const MessageInput = ({ roomId, onSend }) => {
+const MessageInput = ({ roomId, onSend, disableTyping }) => {
   const { startTyping, stopTyping } = useSocket()
   const [text, setText] = useState('')
+  const [showEmojis, setShowEmojis] = useState(false)
   const typingTimeoutRef = useRef(null)
   const isTypingRef = useRef(false)
   const textareaRef = useRef(null)
+  const emojiPickerRef = useRef(null)
 
   // Auto-resize textarea
   useEffect(() => {
@@ -17,7 +20,19 @@ const MessageInput = ({ roomId, onSend }) => {
     }
   }, [text])
 
+  useEffect(() => {
+    if (!showEmojis) return
+    const handleClickOutside = (e) => {
+      if (emojiPickerRef.current && !emojiPickerRef.current.contains(e.target)) {
+        setShowEmojis(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [showEmojis])
+
   const handleTyping = useCallback(() => {
+    if (disableTyping) return
     if (!isTypingRef.current) {
       isTypingRef.current = true
       startTyping(roomId)
@@ -35,6 +50,27 @@ const MessageInput = ({ roomId, onSend }) => {
     }, 3000)
   }, [roomId, startTyping, stopTyping])
 
+  const insertEmoji = (emoji) => {
+    const ta = textareaRef.current
+    if (!ta) return
+    const start = ta.selectionStart ?? text.length
+    const end = ta.selectionEnd ?? text.length
+    const next = text.slice(0, start) + emoji + text.slice(end)
+    setText(next)
+    requestAnimationFrame(() => {
+      ta.focus()
+      const cursor = start + emoji.length
+      ta.setSelectionRange(cursor, cursor)
+    })
+    setShowEmojis(false)
+    handleTyping()
+  }
+
+  const handleEmojiClick = (emojiData) => {
+    if (!emojiData?.emoji) return
+    insertEmoji(emojiData.emoji)
+  }
+
   const handleSend = useCallback(() => {
     const trimmed = text.trim()
     if (!trimmed) return
@@ -48,7 +84,7 @@ const MessageInput = ({ roomId, onSend }) => {
     }
 
     // Stop typing on send
-    if (isTypingRef.current) {
+    if (!disableTyping && isTypingRef.current) {
       isTypingRef.current = false
       stopTyping(roomId)
       if (typingTimeoutRef.current) {
@@ -71,12 +107,35 @@ const MessageInput = ({ roomId, onSend }) => {
     setText(e.target.value)
     // Debounce typing indicator — we call handleTyping per keystroke,
     // the timeout inside handles the 300ms debounce equivalent
-    handleTyping()
+    if (!disableTyping) {
+      handleTyping()
+    }
   }
 
   return (
     <div className="message-input-container">
       <div className="message-input-form">
+        <div className="emoji-picker" ref={emojiPickerRef}>
+          <button
+            type="button"
+            className="emoji-btn"
+            onClick={() => setShowEmojis((v) => !v)}
+            title="Emoji"
+          >
+            🙂
+          </button>
+          {showEmojis && (
+            <div className="emoji-popover">
+              <EmojiPicker
+                onEmojiClick={handleEmojiClick}
+                theme="dark"
+                height={360}
+                width={320}
+                lazyLoadEmojis
+              />
+            </div>
+          )}
+        </div>
         <textarea
           ref={textareaRef}
           value={text}
