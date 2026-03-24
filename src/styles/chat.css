@@ -8,6 +8,13 @@
 Dark theme with premium glassmorphism effects, smooth transitions.
 ──────────────────────────────────────────────────────────────────────────── */
 @layer components {
+  body.chat-layout {
+    @apply overflow-hidden;
+  }
+
+  body.chat-layout #root {
+    @apply max-w-none w-screen h-screen p-0 m-0 text-left;
+  }
   @theme {
     --animate-slideDown: slideDown 0.3s ease-out;
 

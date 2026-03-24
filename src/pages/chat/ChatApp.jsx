@@ -33,6 +33,11 @@ const ChatApp = () => {
     fetchRooms()
   }, [fetchRooms])
 
+  useEffect(() => {
+    document.body.classList.add('chat-layout')
+    return () => document.body.classList.remove('chat-layout')
+  }, [])
+
   // Listen for presence updates
   useEffect(() => {
     const unsub = on('presence:update', (data) => {
