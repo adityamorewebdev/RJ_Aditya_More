@@ -1,37 +1,60 @@
-const MessageBubble = ({ message, isMine, isGroup, onRetry }) => {
+import TickIcon from './TickIcon'
+const MessageBubble = ({ message, isMine, isGroup, onRetry,room }) => {
   const formatTime = (dateStr) => {
     if (!dateStr) return ''
     const d = new Date(dateStr)
     const today = new Date()
-    
+
     // Check if it's from yesterday or earlier
-    const isToday = d.getDate() === today.getDate() && 
-                    d.getMonth() === today.getMonth() && 
-                    d.getFullYear() === today.getFullYear()
-                    
+    const isToday = d.getDate() === today.getDate() &&
+      d.getMonth() === today.getMonth() &&
+      d.getFullYear() === today.getFullYear()
+
     const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    
+
     if (isToday) return `Today at ${timeStr}`
-    
+
     // simple fallback
     return `${d.toLocaleDateString([], { month: 'numeric', day: 'numeric', year: 'numeric' })} ${timeStr}`
   }
 
   const renderStatus = () => {
-    // Discord doesn't really show "sent" or "delivered" explicitly in normal messages, but if pending or failed, we show it
     if (!isMine) return null
-    switch (message.status) {
-      case 'pending':
-        return <span className="text-[#949BA4] text-[11px] ml-2 italic cursor-help" title="Sending...">Sending...</span>
-      case 'failed':
-        return (
-          <span className="text-[#F23F42] text-[12px] ml-2 font-medium flex items-center gap-1 cursor-pointer hover:underline" onClick={onRetry} title="Message could not be sent. Click to retry.">
-            Message failed to send. <span className="underline">Retry</span>
-          </span>
-        )
-      default:
-        return null // don't show read receipts to perfectly mimic modern discord default
+
+    // Pending and failed states stay as-is
+    if (message.status === 'pending') {
+      return (
+        <span className="text-[#949BA4] text-[11px] italic cursor-help" title="Sending...">
+          Sending...
+        </span>
+      )
     }
+
+    if (message.status === 'failed') {
+      return (
+        <span
+          className="text-[#F23F42] text-[12px] font-medium flex items-center gap-1 cursor-pointer hover:underline"
+          onClick={onRetry}
+          title="Message could not be sent. Click to retry."
+        >
+          Message failed to send. <span className="underline">Retry</span>
+        </span>
+      )
+    }
+
+    // Tick logic
+    // message.status: 'sent' | 'delivered' | 'read'
+    // For groups: 'read' only when ALL members have read (compare message.readBy.length vs room.members.length - 1)
+    const isRead =
+      room?.type === 'group'
+        ? (message.readBy?.length ?? 0) >= (room.members?.length ?? 1) - 1
+        : message.status === 'read'
+
+    const isDelivered = isRead || message.status === 'delivered'
+
+    return (
+      <TickIcon delivered={isDelivered} read={isRead} />
+    )
   }
 
   // Parse @mentions in content
@@ -71,8 +94,8 @@ const MessageBubble = ({ message, isMine, isGroup, onRetry }) => {
           return (
             <a key={key} href={att.url} target="_blank" rel="noreferrer" className="flex items-center p-3 bg-[#2B2D31] border border-[#1E1F22] rounded w-fit max-w-sm hover:bg-[#35373C] transition-colors">
               <svg className="w-8 h-8 text-[#949BA4] mr-3" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M14 2H6C4.89543 2 4 2.89543 4 4V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V8L14 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M14 2V8H20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M14 2H6C4.89543 2 4 2.89543 4 4V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V8L14 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M14 2V8H20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <div className="flex flex-col overflow-hidden">
                 <span className="text-[#DBDEE1] text-[15px] font-medium truncate">{att.originalName || 'Attachment'}</span>
@@ -98,14 +121,14 @@ const MessageBubble = ({ message, isMine, isGroup, onRetry }) => {
           senderInitials
         )}
       </div>
-      
+
       <div className="flex flex-col min-w-0 flex-1 relative group">
         {/* Hover action bar (placeholder) */}
         {!message._optimistic && (
           <div className="absolute top-[-16px] right-2 bg-[#313338] border border-[#1E1F22] shadow-sm rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity h-8 px-1">
-             <div className="w-7 h-7 hover:bg-[#3F4147] rounded flex items-center justify-center cursor-pointer text-[#B5BAC1] hover:text-[#DBDEE1] text-[16px] font-bold" title="Add Reaction">
-               +
-             </div>
+            <div className="w-7 h-7 hover:bg-[#3F4147] rounded flex items-center justify-center cursor-pointer text-[#B5BAC1] hover:text-[#DBDEE1] text-[16px] font-bold" title="Add Reaction">
+              +
+            </div>
           </div>
         )}
 
@@ -117,13 +140,13 @@ const MessageBubble = ({ message, isMine, isGroup, onRetry }) => {
             {formatTime(message.createdAt)}
           </span>
         </div>
-        
+
         {message.content && (
           <div className={`text-[15px] leading-[1.375rem] text-[#DBDEE1] whitespace-pre-wrap ${message.status === 'failed' ? 'opacity-70' : ''}`}>
             {renderContent()}
           </div>
         )}
-        
+
         {renderAttachments()}
         {renderStatus()}
       </div>

@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { chatApiGet } from '../../services/chatApiClient.js'
 
-const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
+const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack, onClearChat, canClearChat = true }) => {
   const [roomDetails, setRoomDetails] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef(null)
+  const buttonRef = useRef(null)
 
   const normalizeId = (value) => {
     if (!value) return null
@@ -21,8 +24,20 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
     }
     chatApiGet(`/api/rooms/${room._id}`)
       .then((data) => setRoomDetails(data.room))
-      .catch(() => {})
+      .catch(() => { })
   }, [room._id])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const handleClick = (event) => {
+      if (menuRef.current?.contains(event.target) || buttonRef.current?.contains(event.target)) {
+        return
+      }
+      setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [menuOpen])
 
   const getDisplayName = () => {
     if (room.type === 'bot') return room.name || 'chat-buddy'
@@ -64,24 +79,26 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
   const isGroup = room.type === 'group'
 
   return (
-    <div className="h-12 border-b border-[#1E1F22]/60 flex items-center px-4 shadow-sm shrink-0 bg-[#313338] z-10 w-full relative before:absolute before:bottom-[-2px] before:left-0 before:right-0 before:h-[2px] before:shadow-[0_1px_2px_rgba(0,0,0,0.2)]">
-      <button 
-        className="md:hidden mr-4 w-8 h-8 rounded hover:bg-[#3F4147] flex items-center justify-center text-[#B5BAC1] transition-colors" 
+    <div className="h-15 border-b border-[#1E1F22]/60 flex items-center px-4 shadow-sm shrink-0 bg-[#313338] z-10 w-full relative before:absolute before:bottom-[-2px] before:left-0 before:right-0 before:h-[2px] before:shadow-[0_1px_2px_rgba(0,0,0,0.2)]">
+      <button
+        className="md:hidden mr-4 w-8 h-8 rounded hover:bg-[#3F4147] flex items-center justify-center text-[#B5BAC1] transition-colors"
         onClick={onBack}
         title="Back"
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
 
-      <div className="flex items-center min-w-0">
+      <div className="flex items-center min-w-0 flex-1">
         <span className="text-[#80848E] text-[24px] font-light mr-2 select-none select-none">
           {isGroup ? '#' : '@'}
         </span>
-        <h2 className="text-[#F2F3F5] font-semibold text-[16px] whitespace-nowrap overflow-hidden text-ellipsis mr-3">
-          {getDisplayName()}
-        </h2>
+        <div className="flex flex-col">
+          <h2 className="text-[#F2F3F5] font-semibold text-[16px] whitespace-nowrap overflow-hidden text-ellipsis mr-3">
+            {getDisplayName()}
+          </h2>
+        </div>
         <div className={`text-[14px] whitespace-nowrap overflow-hidden text-ellipsis ${statusInfo.className}`}>
           {isGroup && roomDetails?.description ? (
             <span className="text-[#949BA4] border-l border-[#4E5058] pl-3 ml-1 block truncate max-w-[300px]">
@@ -93,6 +110,43 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
             </span>
           )}
         </div>
+      </div>
+
+      <div className="relative ml-2">
+        <button
+          ref={buttonRef}
+          className="w-8 h-8 rounded hover:bg-[#3F4147] flex items-center justify-center text-[#B5BAC1] transition-colors"
+          onClick={() => setMenuOpen((v) => !v)}
+          title="More options"
+          aria-expanded={menuOpen}
+          aria-haspopup="menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <circle cx="4" cy="10" r="1.6" />
+            <circle cx="10" cy="10" r="1.6" />
+            <circle cx="16" cy="10" r="1.6" />
+          </svg>
+        </button>
+
+        {menuOpen && (
+          <div
+            ref={menuRef}
+            className="absolute right-0 mt-2 w-44 bg-[#1E1F22] border border-[#2B2D31] rounded-md shadow-lg z-20 py-1"
+            role="menu"
+          >
+            <button
+              className="w-full text-left px-3 py-2 text-[#E3E5E8] hover:bg-[#2B2D31] transition-colors disabled:text-[#6D6F78] disabled:hover:bg-transparent"
+              onClick={() => {
+                setMenuOpen(false)
+                onClearChat?.()
+              }}
+              disabled={!canClearChat}
+              role="menuitem"
+            >
+              Clear chat
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

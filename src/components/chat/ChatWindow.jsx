@@ -358,6 +358,24 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
 
   let lastDate = ''
 
+  const handleClearChat = useCallback(async () => {
+    try {
+      const data = await chatApiPost(`/api/rooms/${room._id}/clear`)
+      setMessages([])
+      setHasMore(false)
+      setTypingUsers([])
+
+      const clearedSeq = data?.clearedUpToSeq ?? 0
+      const seqs = JSON.parse(sessionStorage.getItem('chat_room_seqs') || '{}')
+      seqs[room._id] = clearedSeq
+      sessionStorage.setItem('chat_room_seqs', JSON.stringify(seqs))
+
+      onRoomUpdate?.()
+    } catch (err) {
+      console.error('Failed to clear chat:', err)
+    }
+  }, [room._id, onRoomUpdate])
+
   return (
     <div className="flex flex-col h-full bg-[#313338] w-full min-w-0">
       <ChatHeader
@@ -366,6 +384,8 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
         presenceMap={presenceMap}
         typingUsers={typingUsers}
         onBack={onBack}
+        onClearChat={handleClearChat}
+        canClearChat={room.type !== 'bot' && room._id !== 'chat-buddy'}
       />
 
       <div
@@ -387,14 +407,16 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
             </div>
           )}
 
-          {/* Welcome Message for the chat */}
+          {/* Welcome Message for Group chat */}
           {!loading && !hasMore && messages.length > 0 && (
             <div className="px-4 py-8 max-w-2xl mt-auto">
               {room.type === 'group' ? (
                 <div className="w-16 h-16 rounded-[24px] bg-[#5865F2] flex items-center justify-center text-white text-3xl font-bold mb-4">
                   #
                 </div>
-              ) : (
+              ) :
+              // Welcome message for DM 
+              (
                 <div className="w-16 h-16 rounded-full bg-indigo-500 flex items-center justify-center text-white text-3xl font-bold mb-4">
                   @
                 </div>
@@ -446,6 +468,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
                   isGroup={room.type === 'group'}
                   onRetry={() => handleRetry(msg)}
                   showFullHeader={true} // In more advanced implementation, pass needFullHeader
+                  room={room}
                 />
               </div>
             )
