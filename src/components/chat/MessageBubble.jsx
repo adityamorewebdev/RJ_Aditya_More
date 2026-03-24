@@ -38,6 +38,35 @@ const MessageBubble = ({ message, isMine, isGroup, onRetry }) => {
     })
   }
 
+  const renderAttachments = () => {
+    if (!message.attachments || message.attachments.length === 0) return null
+    return (
+      <div className="message-attachments">
+        {message.attachments.map((att, i) => {
+          const key = `${att.publicId || att.url}-${i}`
+          if (att.resourceType === 'image') {
+            return <img key={key} src={att.url} alt={att.originalName || 'image'} />
+          }
+          if (att.resourceType === 'video') {
+            return (
+              <video key={key} src={att.url} controls />
+            )
+          }
+          if (att.resourceType === 'audio') {
+            return (
+              <audio key={key} src={att.url} controls />
+            )
+          }
+          return (
+            <a key={key} href={att.url} target="_blank" rel="noreferrer">
+              {att.originalName || 'Attachment'}
+            </a>
+          )
+        })}
+      </div>
+    )
+  }
+
   const senderName = message.senderId?.username || 'Unknown'
 
   return (
@@ -46,7 +75,8 @@ const MessageBubble = ({ message, isMine, isGroup, onRetry }) => {
         {isGroup && !isMine && (
           <div className="message-sender">{senderName}</div>
         )}
-        <div className="message-content">{renderContent()}</div>
+        {message.content && <div className="message-content">{renderContent()}</div>}
+        {renderAttachments()}
         <div className="message-footer">
           <span className="message-time">{formatTime(message.createdAt)}</span>
           {renderStatus()}

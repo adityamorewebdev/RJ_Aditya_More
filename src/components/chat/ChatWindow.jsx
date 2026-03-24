@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useSocket } from '../../context/SocketContext.jsx'
-import { chatApiGet } from '../../services/chatApiClient.js'
+import { chatApiGet, chatApiPost } from '../../services/chatApiClient.js'
 import ChatHeader from './ChatHeader.jsx'
 import MessageBubble from './MessageBubble.jsx'
 import MessageInput from './MessageInput.jsx'
@@ -17,6 +17,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
   const topSentinelRef = useRef(null)
   const pendingRef = useRef(new Map()) // clientId -> optimistic message data
   const roomIdRef = useRef(room._id)
+  const isBotRoom = room.type === 'bot' || room._id === 'chat-buddy'
 
   // Track room changes
   useEffect(() => {
@@ -29,6 +30,12 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
     setLoading(true)
     setHasMore(true)
     setTypingUsers([])
+
+    // if (isBotRoom) {
+    //   setLoading(false)
+    //   setHasMore(false)
+    //   return
+    // }
 
     joinRoom(room._id)
 
@@ -53,9 +60,11 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
         setTimeout(() => scrollToBottom(), 50)
       })
   }, [room._id, joinRoom, markRead])
+  // }, [room._id, joinRoom, markRead, isBotRoom])
 
   // Listen for new messages
   useEffect(() => {
+    // if (isBotRoom) return
     const unsub = on('message:new', (msg) => {
       if (msg.roomId !== roomIdRef.current) return
 
@@ -75,10 +84,12 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
       sessionStorage.setItem('chat_room_seqs', JSON.stringify(seqs))
     })
     return unsub
+  // }, [on, markRead, isBotRoom])
   }, [on, markRead])
 
   // Listen for message status updates
   useEffect(() => {
+    // if (isBotRoom) return
     const unsub = on('message:status', (data) => {
       if (data.roomId !== roomIdRef.current) return
 
@@ -97,9 +108,11 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
     })
     return unsub
   }, [on, userId])
+    // }, [on, userId, isBotRoom])
 
   // Listen for typing updates
   useEffect(() => {
+    // if (isBotRoom) return
     const unsub = on('typing:update', (data) => {
       if (data.roomId !== roomIdRef.current) return
       const normalizeId = (value) => {
@@ -138,9 +151,11 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
     })
     return unsub
   }, [on, userId])
+    // }, [on, userId, isBotRoom])
 
   // IntersectionObserver for loading more messages
   useEffect(() => {
+    // if (isBotRoom) return
     const sentinel = topSentinelRef.current
     if (!sentinel || !hasMore || loadingMore) return
 
@@ -156,8 +171,9 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
     observer.observe(sentinel)
     return () => observer.disconnect()
   }, [hasMore, loadingMore, messages.length])
-
+  // }, [hasMore, loadingMore, messages.length, isBotRoom])
   const loadOlderMessages = async () => {
+    // if (isBotRoom) return
     if (loadingMore || !hasMore || messages.length === 0) return
     setLoadingMore(true)
 
@@ -191,7 +207,69 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
 
   // Send message with optimistic UI
   const handleSend = useCallback(
-    async (content, mentions) => {
+    async (content, mentions, attachments = []) => {
+      // if (isBotRoom) {
+      //   if (attachments.length > 0) {
+      //     const botMsg = {
+      //       _id: `bot-${crypto.randomUUID()}`,
+      //       roomId: room._id,
+      //       senderId: { _id: 'chat-buddy', username: 'chat-buddy' },
+      //       content: 'chat-buddy supports text only for now.',
+      //       createdAt: new Date().toISOString(),
+      //       sequenceNo: Infinity,
+      //     }
+      //     setMessages((prev) => [...prev, botMsg])
+      //     setTimeout(() => scrollToBottom(), 50)
+      //     return
+      //   }
+
+      //   const userClientId = crypto.randomUUID()
+      //   const userMsg = {
+      //     _id: `bot-user-${userClientId}`,
+      //     clientId: userClientId,
+      //     roomId: room._id,
+      //     senderId: { _id: userId, username: 'You' },
+      //     content,
+      //     status: 'sent',
+      //     createdAt: new Date().toISOString(),
+      //     sequenceNo: Infinity,
+      //   }
+
+      //   setMessages((prev) => [...prev, userMsg])
+      //   setTimeout(() => scrollToBottom(), 50)
+
+      //   const history = [...messages, userMsg].map((m) => ({
+      //     role: (m.senderId?._id || m.senderId) === userId ? 'user' : 'assistant',
+      //     content: m.content,
+      //   }))
+
+      //   try {
+      //     const data = await chatApiPost('/api/chatbot', { messages: history })
+      //     const botMsg = {
+      //       _id: `bot-${crypto.randomUUID()}`,
+      //       roomId: room._id,
+      //       senderId: { _id: 'chat-buddy', username: 'chat-buddy' },
+      //       content: data.reply || '...',
+      //       createdAt: new Date().toISOString(),
+      //       sequenceNo: Infinity,
+      //     }
+      //     setMessages((prev) => [...prev, botMsg])
+      //     setTimeout(() => scrollToBottom(), 50)
+      //   } catch (err) {
+      //     const botMsg = {
+      //       _id: `bot-${crypto.randomUUID()}`,
+      //       roomId: room._id,
+      //       senderId: { _id: 'chat-buddy', username: 'chat-buddy' },
+      //       content: 'Sorry, chat-buddy is not responding right now.',
+      //       createdAt: new Date().toISOString(),
+      //       sequenceNo: Infinity,
+      //     }
+      //     setMessages((prev) => [...prev, botMsg])
+      //     setTimeout(() => scrollToBottom(), 50)
+      //   }
+      //   return
+      // }
+
       const clientId = crypto.randomUUID()
 
       // Optimistic message
@@ -205,6 +283,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
         createdAt: new Date().toISOString(),
         sequenceNo: Infinity, // sort to end
         mentions,
+        // attachments,
         _optimistic: true,
       }
 
@@ -216,7 +295,8 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
 
       const trySend = async () => {
         try {
-          const ack = await sendMessage({ roomId: room._id, content, clientId, mentions })
+          // const ack = await sendMessage({ roomId: room._id, content, clientId, mentions, attachments })
+          const ack = await sendMessage({ roomId: room._id, content, clientId, mentions})
           // Reconcile: replace optimistic with real data
           setMessages((prev) =>
             prev.map((m) =>
@@ -251,7 +331,8 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
 
       trySend()
     },
-    [room._id, userId, sendMessage, onRoomUpdate]
+    [room._id, userId, sendMessage, onRoomUpdate, messages]
+        // [room._id, userId, sendMessage, onRoomUpdate, isBotRoom, messages]
   )
 
   // Retry failed message
@@ -259,7 +340,7 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
     (msg) => {
       // Remove failed message and resend
       setMessages((prev) => prev.filter((m) => m.clientId !== msg.clientId))
-      handleSend(msg.content, msg.mentions)
+      handleSend(msg.content, msg.mentions, msg.attachments || [])
     },
     [handleSend]
   )
@@ -331,6 +412,8 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
       <MessageInput
         roomId={room._id}
         onSend={handleSend}
+        // disableTyping={isBotRoom}
+        // disableAttachments={isBotRoom}
       />
     </>
   )

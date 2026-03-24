@@ -4,22 +4,26 @@ const ConversationList = ({ rooms, activeRoom, presenceMap, onSelect, userId }) 
   const [search, setSearch] = useState('')
 
   const getDisplayName = (room) => {
+    // if (room.type === 'bot') return room.name || 'chat-buddy'
     if (room.type === 'group') return room.name || 'Group'
     const other = room.dmUser
     return other?.username || 'Unknown'
   }
 
   const getAvatar = (room) => {
+    // if (room.type === 'bot') return 'B'
     if (room.type === 'group') return room.name?.[0]?.toUpperCase() || 'G'
     return room.dmUser?.username?.[0]?.toUpperCase() || '?'
   }
 
   const getAvatarUrl = (room) => {
+    // if (room.type === 'bot') return null
     if (room.type === 'group') return room.avatarUrl
     return room.dmUser?.avatarUrl
   }
 
   const getPresence = (room) => {
+    // if (room.type === 'bot') return null
     if (room.type !== 'dm') return null
     const other = room.members?.find((m) => m.userId?.toString() !== userId && m.userId !== userId)
     if (!other) return null

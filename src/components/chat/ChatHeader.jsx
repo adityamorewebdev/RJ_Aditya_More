@@ -15,12 +15,17 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
   }
 
   useEffect(() => {
+    if (room.type === 'bot' || room._id === 'chat-buddy') {
+      setRoomDetails(null)
+      return
+    }
     chatApiGet(`/api/rooms/${room._id}`)
       .then((data) => setRoomDetails(data.room))
       .catch(() => {})
   }, [room._id])
 
   const getDisplayName = () => {
+    if (room.type === 'bot') return room.name || 'chat-buddy'
     if (room.type === 'group') return room.name || 'Group'
     return room.dmUser?.username || roomDetails?.members?.find(
       (m) => (m.userId?.toString() || m.user?._id) !== userId
@@ -28,6 +33,7 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
   }
 
   const getAvatarUrl = () => {
+    if (room.type === 'bot') return null
     if (room.type === 'group') return room.avatarUrl
     return room.dmUser?.avatarUrl
   }
@@ -39,6 +45,10 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack }) => {
   const getStatus = () => {
     if (typingUsers.length > 0) {
       return { text: 'typing...', className: 'typing' }
+    }
+
+    if (room.type === 'bot') {
+      return { text: 'online', className: '' }
     }
 
     if (room.type === 'group') {

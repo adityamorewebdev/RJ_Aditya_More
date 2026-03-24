@@ -23,7 +23,14 @@ const ChatApp = () => {
   const fetchRooms = useCallback(async () => {
     try {
       const data = await chatApiGet('/api/rooms')
-      setRooms(data.rooms)
+      // const botRoom = {
+      //   _id: 'chat-buddy',
+      //   type: 'bot',
+      //   name: 'chat-buddy',
+      //   lastMessage: { content: 'Say hi to chat-buddy', sentAt: new Date().toISOString() },
+      //   unreadCount: 0,
+      // }
+      // setRooms([botRoom, ...(data.rooms || [])])
     } catch (err) {
       console.error('Failed to fetch rooms:', err)
     }

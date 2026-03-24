@@ -30,6 +30,15 @@ const chatApiPost = async (path, body) => {
   return handleResponse(response)
 }
 
+const chatApiUpload = async (path, formData) => {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  })
+  return handleResponse(response)
+}
+
 const chatApiPut = async (path, body) => {
   const response = await fetch(`${API_URL}${path}`, {
     method: 'PUT',
@@ -40,4 +49,4 @@ const chatApiPut = async (path, body) => {
   return handleResponse(response)
 }
 
-export { chatApiGet, chatApiPost, chatApiPut }
+export { chatApiGet, chatApiPost, chatApiPut, chatApiUpload }

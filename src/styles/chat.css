@@ -239,6 +239,26 @@ Dark theme with premium glassmorphism effects, smooth transitions.
     @apply text-sky-400 font-medium;
   }
 
+  .message-attachments {
+    @apply mt-2 flex flex-col gap-2;
+  }
+
+  .message-attachments img {
+    @apply max-w-[280px] rounded-xl border border-white/10;
+  }
+
+  .message-attachments video {
+    @apply max-w-[320px] rounded-xl border border-white/10;
+  }
+
+  .message-attachments audio {
+    @apply w-[260px];
+  }
+
+  .message-attachments a {
+    @apply text-sky-300 underline text-xs;
+  }
+
   .message-footer {
     @apply flex items-center justify-end gap-1 mt-1;
   }
@@ -314,6 +334,22 @@ Dark theme with premium glassmorphism effects, smooth transitions.
 
   .message-input-form textarea::placeholder {
     @apply text-slate-600;
+  }
+
+  .attachment-error {
+    @apply mt-2 text-xs text-red-400;
+  }
+
+  .attachment-list {
+    @apply mt-2 flex flex-wrap gap-2;
+  }
+
+  .attachment-chip {
+    @apply flex items-center gap-2 rounded-full bg-white/6 border border-white/10 px-3 py-1 text-xs text-slate-200;
+  }
+
+  .attachment-chip button {
+    @apply bg-transparent border-none text-slate-400 cursor-pointer;
   }
 
   .send-btn {
