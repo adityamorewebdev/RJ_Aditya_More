@@ -84,12 +84,26 @@ const ChatApp = () => {
 
   // Listen for new rooms created by other users (e.g. someone starts a DM with us)
   useEffect(() => {
-    const unsub = on('room:created', () => {
+    const unsubCreated = on('room:created', () => {
       // Refetch rooms to get full enriched data (with dmUser info, unread counts)
       fetchRooms()
     })
-    return unsub
-  }, [on, fetchRooms])
+    const unsubUpdated = on('room:updated', () => {
+      fetchRooms()
+    })
+    const unsubRemoved = on('room:removed', (data) => {
+      if (!data?.roomId) return
+      setRooms((prev) => prev.filter((r) => r._id !== data.roomId))
+      if (activeRoom?._id === data.roomId) {
+        setActiveRoom(null)
+      }
+    })
+    return () => {
+      unsubCreated?.()
+      unsubUpdated?.()
+      unsubRemoved?.()
+    }
+  }, [on, fetchRooms, activeRoom])
 
   const handleSelectRoom = (room) => {
     setActiveRoom(room)
@@ -124,6 +138,16 @@ const ChatApp = () => {
       setActiveRoom(found)
     }
   }, [location.pathname, rooms, activeRoom])
+
+  useEffect(() => {
+    const targetId = location.state?.openRoomId
+    if (!targetId) return
+    const found = rooms.find((r) => r._id === targetId)
+    if (found) {
+      setActiveRoom(found)
+      navigate(`/project/${projectId}/chat`, { replace: true, state: {} })
+    }
+  }, [location.state, rooms, navigate, projectId])
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#1E1F22] text-[#DBDEE1] font-sans">
