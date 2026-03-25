@@ -12,7 +12,7 @@ export default function UserCards() {
   return (
     <div className="user-container">
 
-      <button className="back-btn" onClick={() => navigate(-1)}>
+      <button className="back-btn" onClick={() => navigate("/")}>
         Back
       </button>
 
