@@ -69,6 +69,7 @@ export const SocketProvider = ({ children }) => {
       'presence:update',
       'notification:new',
       'room:created',
+      'room:updated',
     ]
     for (const eventName of eventNames) {
       socket.on(eventName, (data) => {

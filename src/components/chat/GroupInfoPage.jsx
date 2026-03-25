@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { chatApiGet, chatApiPost } from '../../services/chatApiClient.js'
+import { useSocket } from '../../context/SocketContext.jsx'
 
 const GroupInfoPage = ({ userId }) => {
   const { roomId } = useParams()
   const navigate = useNavigate()
+  const { on } = useSocket()
   const [room, setRoom] = useState(null)
   const [loading, setLoading] = useState(true)
   const [actionMember, setActionMember] = useState(null)
@@ -47,6 +49,16 @@ const GroupInfoPage = ({ userId }) => {
     }
   }, [roomId])
 
+  useEffect(() => {
+    const unsub = on('room:updated', (data) => {
+      if (!data || data.roomId !== roomId) return
+      chatApiGet(`/api/rooms/${roomId}`)
+        .then((payload) => setRoom(payload.room))
+        .catch(() => {})
+    })
+    return unsub
+  }, [on, roomId])
+
   const getInitials = (name = '') => {
     const trimmed = name.trim()
     if (!trimmed) return '?'
@@ -58,6 +70,21 @@ const GroupInfoPage = ({ userId }) => {
     setSaving(true)
     try {
       await chatApiPost(`/api/rooms/${roomId}/admins`, { memberId: normalizeId(member.userId ?? member.user ?? member) })
+      const data = await chatApiGet(`/api/rooms/${roomId}`)
+      setRoom(data.room)
+      setActionMember(null)
+    } catch (err) {
+      setError('Failed to update admin status.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleRemoveAdmin = async (member) => {
+    if (!member || saving) return
+    setSaving(true)
+    try {
+      await chatApiPost(`/api/rooms/${roomId}/admins/remove`, { memberId: normalizeId(member.userId ?? member.user ?? member) })
       const data = await chatApiGet(`/api/rooms/${roomId}`)
       setRoom(data.room)
       setActionMember(null)
@@ -185,17 +212,29 @@ const GroupInfoPage = ({ userId }) => {
             <p className="text-[#949BA4] text-[13px] mb-4">
               Choose an action for {actionMember.user?.username || 'this member'}.
             </p>
-            <button
-              className="w-full px-4 py-2 rounded-md text-left bg-[#1E1F22] hover:bg-[#2B2D31] text-[#DBDEE1] disabled:opacity-50"
-              onClick={() => handleMakeAdmin(actionMember)}
-              disabled={
-                saving ||
-                !isCurrentAdmin ||
-                (actionMember.isAdmin || actionMember.role === 'admin')
-              }
-            >
-              Make admin
-            </button>
+            {!(actionMember.isAdmin || actionMember.role === 'admin') && (
+              <button
+                className="w-full px-4 py-2 rounded-md text-left bg-[#1E1F22] hover:bg-[#2B2D31] text-[#DBDEE1] disabled:opacity-50"
+                onClick={() => handleMakeAdmin(actionMember)}
+                disabled={saving || !isCurrentAdmin}
+              >
+                Make admin
+              </button>
+            )}
+            {(actionMember.isAdmin || actionMember.role === 'admin') &&
+              normalizeId(actionMember.userId ?? actionMember.user ?? actionMember) !== currentUserId && (
+              <button
+                className="w-full px-4 py-2 rounded-md text-left bg-[#3A1F22] hover:bg-[#4A2327] text-[#F2A3A5] disabled:opacity-50"
+                onClick={() => handleRemoveAdmin(actionMember)}
+                disabled={
+                  saving ||
+                  !isCurrentAdmin ||
+                  (room?.createdBy && normalizeId(room.createdBy) === normalizeId(actionMember.userId ?? actionMember.user ?? actionMember))
+                }
+              >
+                Remove admin
+              </button>
+            )}
             <div className="flex justify-end mt-4">
               <button
                 className="px-4 py-2 rounded-md text-[#DBDEE1] hover:bg-[#3F4147]"
