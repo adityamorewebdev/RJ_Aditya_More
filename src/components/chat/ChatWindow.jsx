@@ -678,22 +678,20 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
               >
                 Delete for me
               </button>
-              <button
-                className="w-full px-4 py-2 rounded-md text-left bg-[#3A1F22] hover:bg-[#4A2327] text-[#F2A3A5] disabled:opacity-50"
-                onClick={() => handleConfirmDelete('all')}
-                disabled={
-                  deleteModal.loading ||
-                  (deleteModal.message.senderId?._id || deleteModal.message.senderId) !== userId ||
-                  !isWithinEditWindow(deleteModal.message)
-                }
-              >
-                Delete for everyone
-                {!isWithinEditWindow(deleteModal.message) && (
-                  <span className="text-[11px] text-[#C9CDD3] ml-2">
-                    (5 minute window)
-                  </span>
-                )}
-              </button>
+              {(deleteModal.message.senderId?._id || deleteModal.message.senderId) === userId && (
+                <button
+                  className="w-full px-4 py-2 rounded-md text-left bg-[#3A1F22] hover:bg-[#4A2327] text-[#F2A3A5] disabled:opacity-50"
+                  onClick={() => handleConfirmDelete('all')}
+                  disabled={deleteModal.loading || !isWithinEditWindow(deleteModal.message)}
+                >
+                  Delete for everyone
+                  {!isWithinEditWindow(deleteModal.message) && (
+                    <span className="text-[11px] text-[#C9CDD3] ml-2">
+                      (5 minute window)
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
             <div className="flex justify-end mt-4">
               <button
