@@ -158,17 +158,19 @@ const GroupInfoPage = ({ userId }) => {
                     </div>
                   </div>
 
-                  <button
-                    className="w-8 h-8 rounded hover:bg-[#3F4147] flex items-center justify-center text-[#B5BAC1] transition-colors"
-                    onClick={() => setActionMember(member)}
-                    title="Member actions"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <circle cx="4" cy="10" r="1.6" />
-                      <circle cx="10" cy="10" r="1.6" />
-                      <circle cx="16" cy="10" r="1.6" />
-                    </svg>
-                  </button>
+                  {isCurrentAdmin && (
+                    <button
+                      className="w-8 h-8 rounded hover:bg-[#3F4147] flex items-center justify-center text-[#B5BAC1] transition-colors"
+                      onClick={() => setActionMember(member)}
+                      title="Member actions"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <circle cx="4" cy="10" r="1.6" />
+                        <circle cx="10" cy="10" r="1.6" />
+                        <circle cx="16" cy="10" r="1.6" />
+                      </svg>
+                    </button>
+                  )}
                 </li>
               )
             })}
@@ -176,7 +178,7 @@ const GroupInfoPage = ({ userId }) => {
         </div>
       </div>
 
-      {actionMember && (
+      {isCurrentAdmin && actionMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="w-full max-w-sm bg-[#2B2D31] border border-[#1E1F22] rounded-lg shadow-xl p-5">
             <h3 className="text-[#F2F3F5] text-[16px] font-semibold mb-2">Member actions</h3>
@@ -194,9 +196,6 @@ const GroupInfoPage = ({ userId }) => {
             >
               Make admin
             </button>
-            {!isCurrentAdmin && (
-              <p className="text-[11px] text-[#949BA4] mt-2">Only admins can change roles.</p>
-            )}
             <div className="flex justify-end mt-4">
               <button
                 className="px-4 py-2 rounded-md text-[#DBDEE1] hover:bg-[#3F4147]"
