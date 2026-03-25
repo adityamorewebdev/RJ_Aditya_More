@@ -46,7 +46,7 @@ export default function ProjectPage() {
             <Route path="reset-password/:token" element={<ResetPasswordPage />} />
             <Route path="verify/:token" element={<VerifyEmailPage />} />
             <Route
-              path="chat"
+              path="chat/*"
               element={
                 <ChatProtectedRoute>
                   <ChatApp />

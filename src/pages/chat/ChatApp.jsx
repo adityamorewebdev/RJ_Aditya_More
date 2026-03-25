@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useChatAuth } from '../../context/ChatAuthContext.jsx'
 import { useSocket } from '../../context/SocketContext.jsx'
 import { chatApiGet } from '../../services/chatApiClient.js'
@@ -6,6 +7,7 @@ import ConversationList from '../../components/chat/ConversationList.jsx'
 import ChatWindow from '../../components/chat/ChatWindow.jsx'
 import NewChatModal from '../../components/chat/NewChatModal.jsx'
 import CreateGroupModal from '../../components/chat/CreateGroupModal.jsx'
+import GroupInfoPage from '../../components/chat/GroupInfoPage.jsx'
 import '../../styles/chat.css'
 
 const ChatApp = () => {
@@ -18,6 +20,9 @@ const ChatApp = () => {
   const [showCreateGroup, setShowCreateGroup] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [presenceMap, setPresenceMap] = useState({})
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { id: projectId } = useParams()
 
   // Fetch rooms
   const fetchRooms = useCallback(async () => {
@@ -88,6 +93,9 @@ const ChatApp = () => {
 
   const handleSelectRoom = (room) => {
     setActiveRoom(room)
+    if (location.pathname.includes('/info')) {
+      navigate(`/project/${projectId}/chat`)
+    }
     // Clear unread for this room in UI
     setRooms((prev) =>
       prev.map((r) => (r._id === room._id ? { ...r, unreadCount: 0 } : r))
@@ -102,7 +110,20 @@ const ChatApp = () => {
     setShowNewChat(false)
     setShowCreateGroup(false)
     setSidebarOpen(false)
+    if (location.pathname.includes('/info')) {
+      navigate(`/project/${projectId}/chat`)
+    }
   }
+
+  useEffect(() => {
+    const match = location.pathname.match(/\/chat\/([^/]+)(?:\/info)?$/)
+    if (!match) return
+    const roomId = match[1]
+    const found = rooms.find((r) => r._id === roomId)
+    if (found && (!activeRoom || activeRoom._id !== found._id)) {
+      setActiveRoom(found)
+    }
+  }, [location.pathname, rooms, activeRoom])
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#1E1F22] text-[#DBDEE1] font-sans">
@@ -201,34 +222,42 @@ const ChatApp = () => {
 
       {/* 3. Main Chat Area */}
       <div className="flex-1 flex flex-col bg-[#313338] min-w-0 relative h-full">
-        {activeRoom ? (
-          <ChatWindow
-            room={activeRoom}
-            userId={userId}
-            presenceMap={presenceMap}
-            onBack={() => setSidebarOpen(true)}
-            onRoomUpdate={fetchRooms}
+        <Routes>
+          <Route
+            index
+            element={
+              activeRoom ? (
+                <ChatWindow
+                  room={activeRoom}
+                  userId={userId}
+                  presenceMap={presenceMap}
+                  onBack={() => setSidebarOpen(true)}
+                  onRoomUpdate={fetchRooms}
+                />
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#313338]">
+                  <div className="mb-4">
+                    <svg width="120" height="120" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 13.4876 3.36093 14.891 4 16.1272L3 21L7.8728 20C9.10904 20.6391 10.5124 21 12 21Z" stroke="#4E5058" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path d="M8 12H8.01M12 12H12.01M16 12H16.01" stroke="#4E5058" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </div>
+                  <h2 className="text-[#F2F3F5] text-xl font-semibold mb-2">No Chat Selected</h2>
+                  <p className="text-[#949BA4] text-[15px] max-w-md">
+                    Select a conversation from the sidebar or start a new direct message to start chatting.
+                  </p>
+                  <button
+                    className="md:hidden mt-6 px-4 py-2 bg-[#5865F2] hover:bg-[#4752C4] text-white rounded font-medium transition-colors"
+                    onClick={() => setSidebarOpen(true)}
+                  >
+                    Open Conversations
+                  </button>
+                </div>
+              )
+            }
           />
-        ) : (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#313338]">
-            <div className="mb-4">
-              <svg width="120" height="120" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 13.4876 3.36093 14.891 4 16.1272L3 21L7.8728 20C9.10904 20.6391 10.5124 21 12 21Z" stroke="#4E5058" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M8 12H8.01M12 12H12.01M16 12H16.01" stroke="#4E5058" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </div>
-            <h2 className="text-[#F2F3F5] text-xl font-semibold mb-2">No Chat Selected</h2>
-            <p className="text-[#949BA4] text-[15px] max-w-md">
-              Select a conversation from the sidebar or start a new direct message to start chatting.
-            </p>
-            <button
-              className="md:hidden mt-6 px-4 py-2 bg-[#5865F2] hover:bg-[#4752C4] text-white rounded font-medium transition-colors"
-              onClick={() => setSidebarOpen(true)}
-            >
-              Open Conversations
-            </button>
-          </div>
-        )}
+          <Route path=":roomId/info" element={<GroupInfoPage userId={userId} />} />
+        </Routes>
       </div>
 
       {/* Modals */}

@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { chatApiGet } from '../../services/chatApiClient.js'
 
 const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack, onClearChat, canClearChat = true }) => {
@@ -6,6 +7,8 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack, onClearCha
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
   const buttonRef = useRef(null)
+  const navigate = useNavigate()
+  const { id: projectId } = useParams()
 
   const normalizeId = (value) => {
     if (!value) return null
@@ -134,6 +137,18 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack, onClearCha
             className="absolute right-0 mt-2 w-44 bg-[#1E1F22] border border-[#2B2D31] rounded-md shadow-lg z-20 py-1"
             role="menu"
           >
+            {isGroup && (
+              <button
+                className="w-full text-left px-3 py-2 text-[#E3E5E8] hover:bg-[#2B2D31] transition-colors"
+                onClick={() => {
+                  setMenuOpen(false)
+                  navigate(`/project/${projectId}/chat/${room._id}/info`)
+                }}
+                role="menuitem"
+              >
+                Info
+              </button>
+            )}
             <button
               className="w-full text-left px-3 py-2 text-[#E3E5E8] hover:bg-[#2B2D31] transition-colors disabled:text-[#6D6F78] disabled:hover:bg-transparent"
               onClick={() => {
