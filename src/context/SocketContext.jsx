@@ -71,6 +71,7 @@ export const SocketProvider = ({ children }) => {
       'room:created',
       'room:updated',
       'room:removed',
+      'room:member',
     ]
     for (const eventName of eventNames) {
       socket.on(eventName, (data) => {

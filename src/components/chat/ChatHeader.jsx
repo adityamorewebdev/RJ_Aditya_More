@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { chatApiGet } from '../../services/chatApiClient.js'
+import { useSocket } from '../../context/SocketContext.jsx'
 
 const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack, onClearChat, canClearChat = true }) => {
   const [roomDetails, setRoomDetails] = useState(null)
@@ -9,6 +10,7 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack, onClearCha
   const buttonRef = useRef(null)
   const navigate = useNavigate()
   const { id: projectId } = useParams()
+  const { on } = useSocket()
 
   const normalizeId = (value) => {
     if (!value) return null
@@ -29,6 +31,16 @@ const ChatHeader = ({ room, userId, presenceMap, typingUsers, onBack, onClearCha
       .then((data) => setRoomDetails(data.room))
       .catch(() => { })
   }, [room._id])
+
+  useEffect(() => {
+    const unsub = on('room:updated', (data) => {
+      if (!data || data.roomId !== room._id) return
+      chatApiGet(`/api/rooms/${room._id}`)
+        .then((payload) => setRoomDetails(payload.room))
+        .catch(() => { })
+    })
+    return unsub
+  }, [on, room._id])
 
   useEffect(() => {
     if (!menuOpen) return

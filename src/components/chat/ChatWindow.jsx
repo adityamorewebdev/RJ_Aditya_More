@@ -137,6 +137,29 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
     return unsub
   }, [on])
 
+  // Listen for group member join/leave events
+  useEffect(() => {
+    const unsub = on('room:member', (data) => {
+      if (!data || data.roomId !== roomIdRef.current) return
+      const name = data.username || 'Someone'
+      const content =
+        data.action === 'joined'
+          ? `${name} joined`
+          : data.action === 'left'
+            ? `${name} left`
+            : `${name} updated`
+      const sysMsg = {
+        _id: `system-${Date.now()}-${Math.random()}`,
+        _system: true,
+        content,
+        createdAt: new Date().toISOString(),
+      }
+      setMessages((prev) => [...prev, sysMsg])
+      setTimeout(() => scrollToBottom(), 50)
+    })
+    return unsub
+  }, [on])
+
   // Close context menu on outside click/escape/scroll
   useEffect(() => {
     if (!contextMenu.open) return
@@ -548,6 +571,17 @@ const ChatWindow = ({ room, userId, presenceMap, onBack, onRoomUpdate }) => {
           )}
 
           {messages.map((msg, index) => {
+            if (msg._system) {
+              return (
+                <div key={msg._id || msg.clientId} className="w-full">
+                  <div className="flex items-center justify-center my-3 px-4">
+                    <span className="text-[12px] text-[#949BA4] bg-[#2B2D31] px-3 py-1 rounded-full">
+                      {msg.content}
+                    </span>
+                  </div>
+                </div>
+              )
+            }
             const dateLabel = getDateLabel(msg.createdAt)
             const showDate = dateLabel !== lastDate
             lastDate = dateLabel
