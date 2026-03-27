@@ -82,7 +82,7 @@ const FloatingShapes = () => (
   </div>
 );
 
-const LandingNavbar = ({ onEnterGame }) => {
+const LandingNavbar = ({ onEnterGame, onGamesClick }) => {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 50);
@@ -100,7 +100,8 @@ const LandingNavbar = ({ onEnterGame }) => {
         <span style={{ fontFamily: 'Bebas Neue', fontSize: '1.6rem', letterSpacing: '0.15em', color: 'white' }}>REWARD<span style={{ color: '#FF0055' }}>HUB</span></span>
       </div>
       <div style={{ display: 'flex', gap: '40px', alignItems: 'center' }}>
-        {['Games', 'Missions', 'Rewards', 'Leaderboard'].map(l => <a key={l} href="#" className="nav-link">{l}</a>)}
+        <a href="#" className="nav-link" onClick={e => { e.preventDefault(); onGamesClick(); }}>Games</a>
+        {['Missions', 'Rewards', 'Leaderboard'].map(l => <a key={l} href="#" className="nav-link">{l}</a>)}
       </div>
       <button className="btn-primary" style={{ padding: '10px 28px', fontSize: '0.95rem' }} onClick={onEnterGame}>Enter the Game</button>
     </nav>
@@ -376,12 +377,20 @@ export default function Landing() {
     setShowLoading(true);
   };
 
+  const handleGamesClick = () => {
+    if (currentUser) {
+      navigate('/games');
+    } else {
+      setShowLoading(true);
+    }
+  };
+
   return (
     <>
       <style>{globalStyles}</style>
       {showLoading && <LoadingScreen onComplete={handleAnimComplete} />}
       <div style={{ minHeight: '100vh', background: 'var(--dark)' }}>
-        <LandingNavbar onEnterGame={handleEnterGame} />
+        <LandingNavbar onEnterGame={handleEnterGame} onGamesClick={handleGamesClick} />
         <Hero onEnterGame={handleEnterGame} />
         <HowItWorks />
         <MissionsPreview />
