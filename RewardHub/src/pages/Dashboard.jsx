@@ -195,12 +195,15 @@ export default function Dashboard() {
               </div>
 
               {/* Leaderboard */}
-              <div className="dash-card" style={{ ...cardStyle }}>
+              <div className="dash-card" style={{ ...cardStyle }} onClick={() => navigate('/leaderboard')}>
                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: '#8888aa', boxShadow: '0 0 15px #8888aa' }} />
                 <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#8888aa', letterSpacing: '0.2em', marginBottom: '12px' }}>LEADERBOARD</div>
                 <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.6rem', color: 'white', marginBottom: '8px' }}>YOUR RANK</div>
                 <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '2.5rem', color: '#FF0055', lineHeight: 1 }}>
                   {myRank ? `#${myRank}` : '—'}
+                </div>
+                <div style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '0.85rem', color: '#8888aa', fontWeight: 500, marginTop: '8px' }}>
+                  View full leaderboard
                 </div>
               </div>
             </div>

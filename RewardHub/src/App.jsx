@@ -6,6 +6,7 @@ import Onboarding from './pages/Onboarding';
 import Dashboard from './pages/Dashboard';
 import Games from './pages/Games';
 import DalgonaGame from './games/dalgona/DalgonaGame';
+import Leaderboard from './pages/Leaderboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoadingScreen from './components/LoadingScreen';
 
@@ -40,6 +41,11 @@ export default function App() {
         <Route path="/games/dalgona" element={
           <ProtectedRoute>
             <DalgonaGame />
+          </ProtectedRoute>
+        } />
+        <Route path="/leaderboard" element={
+          <ProtectedRoute>
+            <Leaderboard />
           </ProtectedRoute>
         } />
       </Routes>
