@@ -19,10 +19,12 @@ export default function Dashboard() {
   const [missions, setMissions] = useState([]);
   const [claimLoading, setClaimLoading] = useState(false);
   const [claimMsg, setClaimMsg] = useState('');
+  const [myRank, setMyRank] = useState(null);
 
   useEffect(() => {
     api.get('/api/rewards/daily-status').then(r => setDailyStatus(r.data)).catch(() => {});
     api.get('/api/missions').then(r => setMissions(r.data)).catch(() => {});
+    api.get('/api/leaderboard').then(r => setMyRank(r.data.myRank)).catch(err => console.error('leaderboard:', err.response?.data || err.message));
   }, []);
 
   const handleClaim = async () => {
@@ -192,8 +194,8 @@ export default function Dashboard() {
                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: '#8888aa', boxShadow: '0 0 15px #8888aa' }} />
                 <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#8888aa', letterSpacing: '0.2em', marginBottom: '12px' }}>LEADERBOARD</div>
                 <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.6rem', color: 'white', marginBottom: '8px' }}>YOUR RANK</div>
-                <div style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '0.85rem', color: '#8888aa', fontWeight: 500 }}>
-                  Rankings unlock after your first week of play.
+                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '2.5rem', color: '#FF0055', lineHeight: 1 }}>
+                  {myRank ? `#${myRank}` : '—'}
                 </div>
               </div>
             </div>
