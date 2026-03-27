@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import Navbar from '../components/Navbar';
 import api from '../utils/api';
@@ -20,6 +21,7 @@ export default function Dashboard() {
   const [claimLoading, setClaimLoading] = useState(false);
   const [claimMsg, setClaimMsg] = useState('');
   const [myRank, setMyRank] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     api.get('/api/rewards/daily-status').then(r => setDailyStatus(r.data)).catch(() => {});
@@ -180,12 +182,18 @@ export default function Dashboard() {
               </div>
 
               {/* Games */}
-              <div className="dash-card" style={{ ...cardStyle }}>
+              <div className="dash-card" style={{ ...cardStyle }} onClick={() => navigate('/games/dalgona')}>
                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: '#FFB800', boxShadow: '0 0 15px #FFB800' }} />
                 <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#FFB800', letterSpacing: '0.2em', marginBottom: '12px' }}>GAMES</div>
-                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.6rem', color: 'white', marginBottom: '8px' }}>COMING SOON</div>
+                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.6rem', color: 'white', marginBottom: '8px' }}>DALGONA CHALLENGE</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+                  <svg width="12" height="12" viewBox="0 0 14 14">
+                    <polygon points="7,1 8.8,5.4 13.5,5.4 9.8,8.2 11.2,12.9 7,10.1 2.8,12.9 4.2,8.2 0.5,5.4 5.2,5.4" fill="#FFB800" />
+                  </svg>
+                  <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.75rem', color: '#FFB800' }}>50–87 coins per game</span>
+                </div>
                 <div style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '0.85rem', color: '#8888aa', fontWeight: 500 }}>
-                  Survive long enough and the games will begin.
+                  Cut the shape without breaking it.
                 </div>
               </div>
 
