@@ -35,9 +35,14 @@ export default function Dashboard() {
     setClaimMsg('');
     try {
       const res = await api.post('/api/rewards/claim-daily');
-      setClaimMsg(`+${res.data.coinsEarned} coins earned! Streak: ${res.data.newStreak}`);
+      const totalEarned = res.data.coinsEarned + (res.data.missionCoins ?? 0);
+      const msg = res.data.missionCoins > 0
+        ? `+${res.data.coinsEarned} coins + ${res.data.missionCoins} mission bonus! Streak: ${res.data.newStreak}`
+        : `+${res.data.coinsEarned} coins earned! Streak: ${res.data.newStreak}`;
+      setClaimMsg(msg);
       setDailyStatus(prev => ({ ...prev, canClaim: false, streakCount: res.data.newStreak }));
       setUserProfile(prev => prev ? { ...prev, coinBalance: res.data.newBalance, streakCount: res.data.newStreak } : prev);
+      api.get('/api/missions').then(r => setMissions(r.data)).catch(() => {});
     } catch (err) {
       setClaimMsg(err.response?.data?.error || 'Failed to claim');
     } finally {
@@ -165,7 +170,7 @@ export default function Dashboard() {
                 <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.6rem', color: 'white', marginBottom: '12px' }}>
                   {missions.filter(m => !m.completed).length} IN PROGRESS
                 </div>
-                {missions.filter(m => !m.completed).slice(0, 3).map((m, i) => (
+                {missions.filter(m => !m.completed).slice(0, 5).map((m, i) => (
                   <div key={i} style={{ marginBottom: '8px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                       <span style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '0.8rem', color: '#F0EBE3', fontWeight: 600 }}>{m.Mission}</span>
