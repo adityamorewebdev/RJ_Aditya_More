@@ -79,6 +79,15 @@ const css = `
     clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
   }
   .retry-btn:hover { background: #FF005515; border-color: #FF005580; }
+
+  .refresh-btn {
+    background: transparent; color: #8888aa;
+    border: 1px solid #ffffff15;
+    padding: 6px 18px;
+    font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .refresh-btn:hover { color: #F0EBE3; border-color: #ffffff30; }
 `;
 
 const RANK_COLORS = {
@@ -384,16 +393,21 @@ export default function Leaderboard() {
         }}>
 
           {/* Heading */}
-          <div style={{ marginBottom: '48px' }}>
-            <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#FF0055', letterSpacing: '0.4em', marginBottom: '8px' }}>
-              [ RANKINGS ]
+          <div style={{ marginBottom: '48px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+            <div>
+              <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#FF0055', letterSpacing: '0.4em', marginBottom: '8px' }}>
+                [ RANKINGS ]
+              </div>
+              <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(2.5rem,6vw,4.5rem)', letterSpacing: '0.06em', color: '#FF0055', textShadow: '0 0 40px #FF005540', lineHeight: 1, marginBottom: '8px' }}>
+                LEADERBOARD
+              </h1>
+              <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#8888aa', letterSpacing: '0.3em' }}>
+                TOP SURVIVORS
+              </div>
             </div>
-            <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(2.5rem,6vw,4.5rem)', letterSpacing: '0.06em', color: '#FF0055', textShadow: '0 0 40px #FF005540', lineHeight: 1, marginBottom: '8px' }}>
-              LEADERBOARD
-            </h1>
-            <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#8888aa', letterSpacing: '0.3em' }}>
-              TOP SURVIVORS
-            </div>
+            <button className="refresh-btn" onClick={fetchData} disabled={loading}>
+              {loading ? 'LOADING...' : '↻ REFRESH'}
+            </button>
           </div>
 
           {/* Current user card */}
