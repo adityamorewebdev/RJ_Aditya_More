@@ -22,11 +22,26 @@ export default function Dashboard() {
   const [claimMsg, setClaimMsg] = useState('');
   const [myRank, setMyRank] = useState(null);
   const navigate = useNavigate();
-
-  useEffect(() => {
+  
+  const fetchDashboard = () => {
     api.get('/api/rewards/daily-status').then(r => setDailyStatus(r.data)).catch(() => {});
     api.get('/api/missions').then(r => setMissions(r.data)).catch(() => {});
-    api.get('/api/leaderboard').then(r => setMyRank(r.data.myRank)).catch(err => console.error('leaderboard:', err.response?.data || err.message));
+    api.get('/api/leaderboard').then(r => setMyRank(r.data.myRank)).catch(() => {});
+  };
+
+  useEffect(() => {
+    fetchDashboard();
+    const onVisible = () => { if (document.visibilityState === 'visible') fetchDashboard(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', fetchDashboard);
+
+    const poll = import.meta.env.DEV ? setInterval(fetchDashboard, 4000) : null;
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', fetchDashboard);
+      if (poll) clearInterval(poll);
+    };
   }, []);
 
   const handleClaim = async () => {
@@ -42,7 +57,7 @@ export default function Dashboard() {
       setClaimMsg(msg);
       setDailyStatus(prev => ({ ...prev, canClaim: false, streakCount: res.data.newStreak }));
       setUserProfile(prev => prev ? { ...prev, coinBalance: res.data.newBalance, streakCount: res.data.newStreak } : prev);
-      api.get('/api/missions').then(r => setMissions(r.data)).catch(() => {});
+      api.get('/api/missions').then(r => setMissions(r.data)).catch(() => { });
     } catch (err) {
       setClaimMsg(err.response?.data?.error || 'Failed to claim');
     } finally {
@@ -166,11 +181,14 @@ export default function Dashboard() {
               {/* Active Missions */}
               <div className="dash-card" style={{ ...cardStyle }}>
                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: '#00E5CC', boxShadow: '0 0 15px #00E5CC' }} />
-                <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#00E5CC', letterSpacing: '0.2em', marginBottom: '12px' }}>ACTIVE MISSIONS</div>
-                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.6rem', color: 'white', marginBottom: '12px' }}>
-                  {missions.filter(m => !m.completed).length} IN PROGRESS
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                  <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#00E5CC', letterSpacing: '0.2em' }}>ACTIVE MISSIONS</div>
+                  <button onClick={() => api.get('/api/missions').then(r => setMissions(r.data)).catch(() => {})} style={{ background: 'transparent', border: 'none', color: '#8888aa', fontFamily: "'Share Tech Mono', monospace", fontSize: '0.6rem', cursor: 'pointer', letterSpacing: '0.1em', padding: 0 }}>↻</button>
                 </div>
-                {missions.filter(m => !m.completed).slice(0, 5).map((m, i) => (
+                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.6rem', color: 'white', marginBottom: '12px' }}>
+                  {missions.length} MISSIONS
+                </div>
+                {missions.map((m, i) => (
                   <div key={i} style={{ marginBottom: '8px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                       <span style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '0.8rem', color: '#F0EBE3', fontWeight: 600 }}>{m.Mission}</span>
