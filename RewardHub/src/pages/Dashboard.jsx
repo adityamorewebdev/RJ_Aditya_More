@@ -55,7 +55,7 @@ export default function Dashboard() {
         ? `+${res.data.coinsEarned} coins + ${res.data.missionCoins} mission bonus! Streak: ${res.data.newStreak}`
         : `+${res.data.coinsEarned} coins earned! Streak: ${res.data.newStreak}`;
       setClaimMsg(msg);
-      setDailyStatus(prev => ({ ...prev, canClaim: false, streakCount: res.data.newStreak }));
+      setDailyStatus(prev => ({ ...prev, canClaim: false, streakCount: res.data.newStreak, coinBalance: res.data.newBalance }));
       setUserProfile(prev => prev ? { ...prev, coinBalance: res.data.newBalance, streakCount: res.data.newStreak } : prev);
       api.get('/api/missions').then(r => setMissions(r.data)).catch(() => setMissions([]));
     } catch (err) {
@@ -108,7 +108,7 @@ export default function Dashboard() {
                     <polygon points="7,1 8.8,5.4 13.5,5.4 9.8,8.2 11.2,12.9 7,10.1 2.8,12.9 4.2,8.2 0.5,5.4 5.2,5.4" fill="#FFB800" />
                   </svg>
                   <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '2.5rem', color: '#FFB800', letterSpacing: '0.05em' }}>
-                    {userProfile?.coinBalance ?? 0}
+                    {dailyStatus?.coinBalance ?? userProfile?.coinBalance ?? 0}
                   </span>
                 </div>
               </div>
