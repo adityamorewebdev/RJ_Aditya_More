@@ -17,7 +17,8 @@ const cardStyle = {
 export default function Dashboard() {
   const { userProfile, setUserProfile } = useAuth();
   const [dailyStatus, setDailyStatus] = useState(null);
-  const [missions, setMissions] = useState([]);
+  const [missions, setMissions] = useState(null);
+  const [missionTab, setMissionTab] = useState('Daily');
   const [claimLoading, setClaimLoading] = useState(false);
   const [claimMsg, setClaimMsg] = useState('');
   const [myRank, setMyRank] = useState(null);
@@ -25,7 +26,7 @@ export default function Dashboard() {
   
   const fetchDashboard = () => {
     api.get('/api/rewards/daily-status').then(r => setDailyStatus(r.data)).catch(() => {});
-    api.get('/api/missions').then(r => setMissions(r.data)).catch(() => {});
+    api.get('/api/missions').then(r => setMissions(r.data)).catch(() => setMissions([]));
     api.get('/api/leaderboard').then(r => setMyRank(r.data.myRank)).catch(() => {});
   };
 
@@ -50,14 +51,13 @@ export default function Dashboard() {
     setClaimMsg('');
     try {
       const res = await api.post('/api/rewards/claim-daily');
-      const totalEarned = res.data.coinsEarned + (res.data.missionCoins ?? 0);
       const msg = res.data.missionCoins > 0
         ? `+${res.data.coinsEarned} coins + ${res.data.missionCoins} mission bonus! Streak: ${res.data.newStreak}`
         : `+${res.data.coinsEarned} coins earned! Streak: ${res.data.newStreak}`;
       setClaimMsg(msg);
       setDailyStatus(prev => ({ ...prev, canClaim: false, streakCount: res.data.newStreak }));
       setUserProfile(prev => prev ? { ...prev, coinBalance: res.data.newBalance, streakCount: res.data.newStreak } : prev);
-      api.get('/api/missions').then(r => setMissions(r.data)).catch(() => { });
+      api.get('/api/missions').then(r => setMissions(r.data)).catch(() => setMissions([]));
     } catch (err) {
       setClaimMsg(err.response?.data?.error || 'Failed to claim');
     } finally {
@@ -185,23 +185,54 @@ export default function Dashboard() {
                   <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#00E5CC', letterSpacing: '0.2em' }}>ACTIVE MISSIONS</div>
                   <button onClick={() => api.get('/api/missions').then(r => setMissions(r.data)).catch(() => {})} style={{ background: 'transparent', border: 'none', color: '#8888aa', fontFamily: "'Share Tech Mono', monospace", fontSize: '0.6rem', cursor: 'pointer', letterSpacing: '0.1em', padding: 0 }}>↻</button>
                 </div>
-                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.6rem', color: 'white', marginBottom: '12px' }}>
-                  {missions.length} MISSIONS
+
+                {/* Tabs */}
+                <div style={{ display: 'flex', gap: '4px', marginBottom: '14px' }}>
+                  {['Daily', 'Weekly'].map(tab => (
+                    <button
+                      key={tab}
+                      onClick={() => setMissionTab(tab)}
+                      style={{
+                        flex: 1,
+                        padding: '5px 0',
+                        background: missionTab === tab ? '#00E5CC18' : 'transparent',
+                        border: `1px solid ${missionTab === tab ? '#00E5CC60' : '#ffffff15'}`,
+                        color: missionTab === tab ? '#00E5CC' : '#8888aa',
+                        fontFamily: "'Share Tech Mono', monospace",
+                        fontSize: '0.6rem',
+                        letterSpacing: '0.15em',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                      }}
+                    >
+                      {tab.toUpperCase()}
+                    </button>
+                  ))}
                 </div>
-                {missions.map((m, i) => (
-                  <div key={i} style={{ marginBottom: '8px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                      <span style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '0.8rem', color: '#F0EBE3', fontWeight: 600 }}>{m.Mission}</span>
-                      <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#8888aa' }}>{m.progress}/{m.count}</span>
+
+                {(() => {
+                  if (missions === null) {
+                    return <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.7rem', color: '#8888aa', animation: 'pulse 1s infinite' }}>LOADING...</div>;
+                  }
+                  const filtered = missions.filter(m => m.type === missionTab);
+                  if (filtered.length === 0) {
+                    return <div style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '0.85rem', color: '#8888aa', fontWeight: 500 }}>No {missionTab.toLowerCase()} missions.</div>;
+                  }
+                  return filtered.map((m, i) => (
+                    <div key={i} style={{ marginBottom: '10px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px', alignItems: 'center' }}>
+                        <span style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '0.8rem', color: m.completed ? '#8888aa' : '#F0EBE3', fontWeight: 600, textDecoration: m.rewardClaimed ? 'line-through' : 'none' }}>{m.Mission}</span>
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                          <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.6rem', color: '#FFB800' }}>+{m.reward}</span>
+                          <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.65rem', color: '#8888aa' }}>{m.progress}/{m.count}</span>
+                        </div>
+                      </div>
+                      <div style={{ height: '2px', background: '#ffffff10' }}>
+                        <div style={{ height: '100%', width: `${Math.min((m.progress / m.count) * 100, 100)}%`, background: m.rewardClaimed ? '#8888aa' : '#00E5CC', transition: 'width 0.5s' }} />
+                      </div>
                     </div>
-                    <div style={{ height: '2px', background: '#ffffff10' }}>
-                      <div style={{ height: '100%', width: `${Math.min((m.progress / m.count) * 100, 100)}%`, background: '#00E5CC', transition: 'width 0.5s' }} />
-                    </div>
-                  </div>
-                ))}
-                {missions.length === 0 && (
-                  <div style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: '0.85rem', color: '#8888aa', fontWeight: 500 }}>Loading missions...</div>
-                )}
+                  ));
+                })()}
               </div>
 
               {/* Games */}
