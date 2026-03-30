@@ -10,8 +10,10 @@ const PROJECTS = [
     },
     {
         id:4, name:"Real-Time Chat & Messaging System",date:"24/06/2025"
+    },
+    {
+        id:5, name:"RewardHub", date:"30/03/2026"
     }
-
 ]
 import Project from "./Project"
 

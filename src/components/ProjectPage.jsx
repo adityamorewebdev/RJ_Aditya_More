@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import RewardHubEmbed from "./RewardHubEmbed";
 import UserCards from "./UserCards";
 import InquiriesPage from "./InquiriesPage";
 import RegisterPage from "../pages/RegisterPage";
@@ -59,6 +60,8 @@ export default function ProjectPage() {
       </ChatAuthProvider>
     );
   }
+
+  if (id === "5") return <RewardHubEmbed />;
 
   const Component = PROJECT_COMPONENTS[id];
 
