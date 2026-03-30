@@ -5,6 +5,10 @@ export default function Project({ id, name, date }) {
   const navigate = useNavigate();
 
   const handleView = () => {
+    if (id === 5) {
+      window.open('http://localhost:5174', '_blank');
+      return;
+    }
     navigate(`/project/${id}`);
   };
 
